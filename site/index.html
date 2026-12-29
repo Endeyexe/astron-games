@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astron Games</title>
+<meta name="claude:search" content="Portfolio website for Astron Games, a Roblox studio. A minimal black page that loads as thousands of stars gathering into the logo, with a ringed planet lit by a star that follows the cursor, three big headline numbers in one glass panel, a banner for the most played game, the other four games as cards in a row that slides slowly past without stopping, total visits drawn as thousands of stars, and three cards on brand integrations, original games and acquisitions. Every section animates in as it is scrolled to. Also known as a game studio landing page or Roblox game portfolio.">
+<meta name="description" content="Astron Games builds, iterates and scales Roblox games. Our five biggest have been visited more than 9 million times.">
+<meta name="theme-color" content="#020304">
+<script>
+  // The loading screen only plays when motion is welcome. If the page's scripts never arrive it is taken away again.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('loading', 'locked');
+    setTimeout(function () { if (!window.Intro || !window.Intro.on) document.documentElement.classList.remove('loading', 'locked'); }, 5000);
+  }
+</script>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Source+Serif+4:opsz,wght@8..60,300..600&amp;display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#numbers">Skip to content</a>
+<canvas id="space" aria-hidden="true"></canvas>
+<div class="intro" id="intro" aria-hidden="true">
+  <img src="assets/logo.webp" width="1930" height="530" alt="">
+  <canvas></canvas>
+  <p><span><b>0</b> stars</span><small>One for every 1,000 visits</small><i></i></p>
+</div>
+
+<header class="nav" id="nav">
+  <div class="bar">
+    <a class="nav-logo" href="#top" aria-label="Astron Games, back to top"><img src="assets/logo.webp" width="1930" height="530" alt="Astron Games"></a>
+    <nav aria-label="Main">
+      <a href="#numbers">Numbers</a>
+      <a href="#games">Games</a>
+      <a href="#work">What we do</a>
+    </nav>
+    <a class="nav-cta" href="#contact">Contact us</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" id="hero">
+    <div class="wrap">
+      <h1>We build, iterate &amp;&nbsp;scale <em>viral Roblox&nbsp;games.</em></h1>
+      <p class="lede">Astron Games is a Roblox studio. Players have visited our five biggest games <span id="hero-total">9.3 million</span> times since August.</p>
+      <div class="actions">
+        <a class="btn btn-main" href="#games">See our games</a>
+        <a class="btn" href="#contact">Contact us</a>
+      </div>
+    </div>
+    <div class="cue" aria-hidden="true">Scroll<i></i></div>
+  </section>
+
+  <section class="numbers" id="numbers" aria-labelledby="numbers-title">
+    <div class="wrap">
+      <header class="head" data-rise>
+        <p class="eyebrow">Since August 2026</p>
+        <h2 id="numbers-title">The <span class="mark">numbers</span> so far</h2>
+        <p class="sub">Added up across our five biggest games.</p>
+      </header>
+      <dl class="stats" id="totals">
+        <div><dt>Lifetime visits</dt><dd id="n-visits" data-plus>9.3M</dd></div>
+        <div><dt>Favourites</dt><dd id="n-favs" data-plus>56.5K</dd></div>
+        <div><dt>Live games</dt><dd id="n-games">5</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="games" id="games" aria-labelledby="games-title">
+    <div class="wrap">
+      <div class="head-row" data-rise>
+        <header class="head">
+          <p class="eyebrow">Play them now</p>
+          <h2 id="games-title">Our <span class="mark">games</span></h2>
+          <p class="sub">Five everyday jobs, turned into Roblox games.</p>
+        </header>
+        <p class="status"><i></i>All five live on Roblox</p>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="more-bar" data-rise>
+        <p class="eyebrow">More games</p>
+        <div class="more-nav">
+          <span class="track" id="track" aria-hidden="true"><i></i><i></i></span>
+          <button type="button" class="arrow" id="prev" aria-controls="rail" aria-label="Slide back"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+          <button type="button" class="arrow" id="next" aria-controls="rail" aria-label="Slide on"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        </div>
+      </div>
+      <div class="rail" id="rail" role="group" aria-label="More games"></div>
+    </div>
+  </section>
+
+  <section class="sky" id="sky" aria-labelledby="sky-title">
+    <div class="wrap">
+      <div class="head-row" data-rise>
+        <header class="head">
+          <p class="eyebrow" id="sky-count">Every visit counted</p>
+          <h2 id="sky-title">Every star is <span class="mark">1,000 visits</span></h2>
+          <p class="sub">Group them by game or see them all together.</p>
+        </header>
+        <div class="switch" role="group" aria-label="Arrange the stars">
+          <button type="button" id="mode-all" aria-pressed="false">All together</button>
+          <button type="button" id="mode-game" aria-pressed="true">By game</button>
+        </div>
+      </div>
+    </div>
+    <div class="field" id="field">
+      <canvas id="stars" aria-hidden="true"></canvas>
+      <ul id="field-labels"></ul>
+    </div>
+  </section>
+
+  <section class="work" id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <header class="head" data-rise>
+        <p class="eyebrow">For brands and studios</p>
+        <h2 id="work-title"><span class="mark">What we do</span></h2>
+        <p class="sub">Work with brands, make our own games, and buy ones we can grow.</p>
+      </header>
+      <div class="cards">
+        <a class="card" href="#contact">
+          <span class="pic"><img src="assets/shovel-1.webp" width="768" height="432" alt="" loading="lazy"></span>
+          <span class="body"><strong>Brand integrations</strong><span>Put your brand inside our games with billboards, branded items and custom moments that players interact with.</span><b>Pitch your brand</b></span>
+        </a>
+        <a class="card" href="#games">
+          <span class="pic"><img src="assets/seal-2.webp" width="768" height="432" alt="" loading="lazy"></span>
+          <span class="body"><strong>Original games</strong><span>We design, build and launch our own Roblox games, then keep them fresh with new maps, machines and events.</span><b>See our games</b></span>
+        </a>
+        <a class="card" href="#contact">
+          <span class="pic"><img src="assets/beach-3.webp" width="768" height="432" alt="" loading="lazy"></span>
+          <span class="body"><strong>Game acquisitions</strong><span>Have a Roblox game with potential? We buy games, improve them and run them from there.</span><b>Talk to us about yours</b></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" aria-labelledby="contact-title">
+    <div class="wrap" data-rise>
+      <header class="head">
+        <p class="eyebrow">Say hello</p>
+        <h2 id="contact-title"><span class="mark">Get in touch</span></h2>
+        <p class="sub">Tell us about your brand, your game or your idea.</p>
+      </header>
+      <ul class="ways" id="ways"></ul>
+    </div>
+    <footer class="wrap foot">
+      <p>Stats read from Roblox on <time id="updated" datetime="2026-12-28">28 December 2026</time>.</p>
+      <button type="button" id="motion" aria-pressed="false">Pause motion</button>
+    </footer>
+  </section>
+</main>
+
+<script src="js/stats.js" defer></script>
+<script src="js/games.js" defer></script>
+<script src="js/space.js" defer></script>
+<script src="js/logo-mask.js" defer></script>
+<script src="js/intro.js" defer></script>
+<script src="js/stars.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# the one-file copy of the site, rebuilt from site/ with: node build-single.mjs
+astron-games.html
+
+.DS_Store
+__pycache__/

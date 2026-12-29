@@ -1,0 +1,3 @@
+{"version":"0.0.1","configurations":[
+{"name":"astron-site","runtimeExecutable":"python3","runtimeArgs":["serve.py"],"port":4178}
+]}
