@@ -1,7 +1,7 @@
 (() => {
   const $ = id => document.getElementById(id), $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
   const root = document.documentElement;
-  const { games, contact } = window.ASTRON, stats = window.ASTRON_STATS;
+  const { games, contact, peakCcu } = window.ASTRON, stats = window.ASTRON_STATS;
   const fmt = new Intl.NumberFormat('en-GB');
   const lerp = (a, b, t) => a + (b - a) * t;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -74,8 +74,9 @@
 
   /* ---------- Copy that depends on the numbers ---------- */
   // Each headline number is built as columns of digits, so every digit can roll into place.
-  const stat = (id, n) => {
-    const el = $(id), text = short(n), plus = n >= 1e4;
+  // A figure counted by Roblox is cut short and marked with a plus; one typed in by hand is shown just as it was given.
+  const stat = (id, n, counted = true) => {
+    const el = $(id), text = short(n), plus = counted && n >= 1e4;
     if (plus) el.title = fmt.format(n);
     el.removeAttribute('data-plus');
     el.innerHTML = `<span class="sr">${text}${plus ? '+' : ''}</span><span class="roll" aria-hidden="true">` + [...text].map((ch, i) => {
@@ -85,18 +86,29 @@
     }).join('') + (plus ? '<span class="ch plus">+</span>' : '') + '</span>';
   };
   $('hero-total').textContent = (Math.floor(total / 1e5) / 10) + ' million';
-  stat('n-visits', total); stat('n-favs', sum('favourites')); stat('n-games', games.length);
+  stat('n-visits', total); stat('n-favs', sum('favourites')); stat('n-ccu', peakCcu, false);
   $('sky-count').textContent = fmt.format(window.Stars.counts.reduce((a, b) => a + b, 0)) + ' stars';
   $('updated').dateTime = stats.updated;
   $('updated').textContent = new Date(stats.updated + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
-  const way = (text, url) => {
-    const li = document.createElement('li'), el = document.createElement(url ? 'a' : 'span');
-    el.className = 'btn' + (url ? '' : ' slot'); el.textContent = text;
+  // A way to reach us: a link where there is an address to open, a button that copies the name where
+  // there is only a name (a Discord username), and a dashed placeholder where nothing has been filled in.
+  const way = (text, url, copy) => {
+    const li = document.createElement('li'), el = document.createElement(url ? 'a' : copy ? 'button' : 'span');
+    el.className = 'btn' + (url || copy ? '' : ' slot'); el.textContent = text;
     if (url) { el.href = url; if (url.startsWith('http')) { el.target = '_blank'; el.rel = 'noopener'; } }
+    else if (copy) {
+      el.type = 'button'; el.title = 'Copy our Discord username'; el.setAttribute('aria-live', 'polite');
+      let back = 0;
+      el.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(copy); el.textContent = 'Copied: ' + copy; } catch (e) { el.textContent = 'Add us on Discord: ' + copy; } // where copying is not allowed, the name is at least spelt out
+        clearTimeout(back); back = setTimeout(() => { el.textContent = text; }, 2000);
+      });
+    }
     li.append(el); $('ways').append(li);
   };
-  contact.discord.url ? way(contact.discord.label || 'Discord', contact.discord.url) : way('Your Discord goes here');
+  const discord = contact.discord;
+  discord.url ? way(discord.label || 'Discord', discord.url) : discord.label ? way('Discord: ' + discord.label, '', discord.label) : way('Your Discord goes here');
   contact.email ? way(contact.email, 'mailto:' + contact.email) : way('Your email goes here');
 
   /* ---------- Headings and the numbers panel ---------- */
@@ -129,14 +141,14 @@
     a.innerHTML = `<div class="art">${top ? `<img class="back" src="${shot(g, 0)}" alt="" aria-hidden="true">` : ''}<div class="screen"><img src="${shot(g, 0)}" width="768" height="432" alt="${g.alt[0]}"><img class="over" src="${shot(g, 0)}" width="768" height="432" alt="" aria-hidden="true"><i class="wipe"></i>` +
       `<span class="pill live"><i></i>Live</span>${tag ? `<span class="pill tag">${tag}</span>` : ''}<div class="bars">${'<i></i>'.repeat(g.alt.length)}</div></div></div>` +
       `<div class="info"><div class="name"><h3>${g.name}</h3>${top ? '' : `<span class="go">${ARROW}</span>`}</div><p class="line">${g.line}</p>` +
-      `<dl class="facts">${fact('Visits', g.visits)}${fact('Favourites', g.favourites)}${top ? fact('Likes', g.likes) : ''}<div><dd>${g.created}</dd><dt>Released</dt></div></dl>` +
+      `<dl class="facts">${fact('Visits', g.visits)}${fact('Favourites', g.favourites)}${top ? fact('Likes', g.likes) : ''}</dl>` +
       `${top ? `<span class="play">Play on Roblox ${ARROW}</span>` : ''}</div>`;
     if (top) $('grid').append(a);
     else { // a card in the row rides in a holder, which is what slides; the card keeps its own tilt and entrance
       const slot = document.createElement('div');
       slot.className = 'slot'; slot.append(a); $('rail').append(slot);
     }
-    return { el: a, g, shot: 0, t: -i * 1.15, run: 0, on: false, seen: false, screen: a.querySelector('.screen'), under: a.querySelector('.screen img'), over: a.querySelector('.over'), back: a.querySelector('.back'), wipe: a.querySelector('.wipe'), bars: [...a.querySelectorAll('.bars i')] };
+    return { el: a, g, shot: 0, t: -i * 1.15, run: 0, on: false, keyed: false, seen: false, screen: a.querySelector('.screen'), under: a.querySelector('.screen img'), over: a.querySelector('.over'), back: a.querySelector('.back'), wipe: a.querySelector('.wipe'), bars: [...a.querySelectorAll('.bars i')] };
   });
 
   // Each card glows faintly in the main colour of the picture it is showing.
@@ -176,15 +188,16 @@
     c.over.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], opts);
     c.wipe.animate([{ left: '0%', opacity: 1 }, { left: '100%', opacity: 1 }], opts);
   }
+  const canHover = matchMedia('(hover: hover)').matches; // false on a phone, which has no mouse to rest on a card
   cards.forEach((c, i) => {
     c.bars[0].classList.add('on');
     const first = () => c.el.style.setProperty('--glow', tone(c.under));
     c.under.complete && c.under.naturalWidth ? first() : c.under.addEventListener('load', first, { once: true });
-    const start = () => { c.on = true; c.t = Math.max(c.t, 1); };
-    const stop = () => { c.on = false; c.el.style.setProperty('--rx', '0deg'); c.el.style.setProperty('--ry', '0deg'); };
-    c.el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') start(); });
-    c.el.addEventListener('pointerleave', stop);
-    c.el.addEventListener('focus', start); c.el.addEventListener('blur', stop);
+    const flat = () => { c.el.style.setProperty('--rx', '0deg'); c.el.style.setProperty('--ry', '0deg'); };
+    c.el.addEventListener('pointerleave', flat);
+    // a card reached with the keyboard shows its pictures the way one under the mouse does
+    c.el.addEventListener('focus', () => { c.keyed = c.el.matches(':focus-visible'); });
+    c.el.addEventListener('blur', () => { c.keyed = false; flat(); });
     // the card leans towards the cursor, and a light follows it
     c.el.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse' || still) return;
@@ -219,7 +232,7 @@
   let offset = 0, vel = 0, glide = null, drag = null, dragged = false, shown = false;
   const lap = () => slots.length * step; // once round
   const end = () => Math.max(0, lap() - (step - slots[0].offsetWidth) - (wide - 2 * bleed)); // as far as a row too short to go round can be pulled
-  const inView = () => Math.max(1, Math.round((wide - 2 * bleed) / step));
+  const inView = () => Math.max(1, Math.floor((wide - 2 * bleed + 23) / step)); // whole cards across; the 23 is the gap after the last one, and a pixel to spare
   // Where a card stands now. One that has left on the left comes back in on the right, changing sides out of sight.
   const spot = i => loops ? mod(i * step - offset + step + bleed, lap()) - step - bleed : i * step - offset;
   function place() {
@@ -361,9 +374,10 @@
   offers.forEach((el, i) => { hide(el); seen(el, base => reveal(el, base + (innerWidth > 760 ? i * 140 : 0))); });
 
   /* ---------- Pointer, pulse and small touches ---------- */
-  const pointer = { x: 0, y: 0, at: -1e9 };
-  const point = e => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.at = performance.now(); wake(); };
+  const pointer = { x: 0, y: 0, at: -1e9, mouse: false, inside: false };
+  const point = e => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.at = performance.now(); pointer.mouse = e.pointerType === 'mouse'; pointer.inside = true; wake(); };
   addEventListener('pointermove', point, { passive: true });
+  ['pointerleave', 'mouseleave'].forEach(name => root.addEventListener(name, () => { pointer.inside = false; })); // the mouse has left the page
   const pulse = { at: 9, power: 0 };
   addEventListener('pointerdown', e => {
     point(e);
@@ -371,7 +385,7 @@
   }, { passive: true });
 
   // buttons lean a little towards the cursor
-  $$('a.btn, .nav-cta').forEach(el => {
+  $$('a.btn, button.btn, .nav-cta').forEach(el => {
     el.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse' || still) return;
       const b = el.getBoundingClientRect();
@@ -386,17 +400,29 @@
     const b = el.getBoundingClientRect();
     el.style.setProperty('--gx', ((e.clientX - b.left) / b.width * 100).toFixed(1) + '%'); el.style.setProperty('--gy', ((e.clientY - b.top) / b.height * 100).toFixed(1) + '%');
   }));
-  // now and then a shooting star crosses the sky behind the page
-  const comet = document.createElement('i'); comet.className = 'shoot'; comet.setAttribute('aria-hidden', 'true'); document.body.append(comet);
-  let nextComet = 1e9;
-  function shoot() {
+  // Shooting stars cross the sky behind the page: one now and then at the top, more of them further
+  // down, and a few together the first time each part of the page comes up.
+  const comets = Array.from({ length: 5 }, () => { const el = document.createElement('i'); el.className = 'shoot'; el.setAttribute('aria-hidden', 'true'); document.body.append(el); return el; });
+  let nextComet = 1e9, cometNo = 0;
+  function shoot(deg, wait = 0) {
+    if (still || document.hidden) return;
     // at the top of the page it keeps to the left, clear of the planet, which it would otherwise pass in front of
-    const top = scrollY < H * .8, deg = !top && Math.random() < .5 ? 22 + Math.random() * 16 : 158 - Math.random() * 16, rad = deg * Math.PI / 180, far = 360 + Math.random() * 340;
-    const x = W * (top ? .2 + Math.random() * .32 : .12 + Math.random() * .76), y = H * (.04 + Math.random() * .42);
-    comet.style.rotate = deg + 'deg';
-    comet.animate([{ translate: `${x}px ${y}px`, opacity: 0 }, { opacity: .9, offset: .2 }, { opacity: .9, offset: .55 },
-      { translate: `${x + Math.cos(rad) * far}px ${y + Math.sin(rad) * far}px`, opacity: 0 }], { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.3,0,.7,1)' });
+    const top = scrollY < H * .8, el = comets[cometNo++ % comets.length], big = Math.random();
+    if (!deg || top) deg = !top && Math.random() < .5 ? 22 + Math.random() * 16 : 158 - Math.random() * 16;
+    const rad = deg * Math.PI / 180, far = 360 + Math.random() * 340 + big * 260, len = Math.round(120 + big * 200);
+    // x and y are where its tail starts; its head is one length further along
+    const x = W * (top ? .2 + Math.random() * .32 : .06 + Math.random() * .88) + 160 - len, y = H * (.04 + Math.random() * (top ? .42 : .6));
+    el.style.rotate = deg + 'deg'; el.style.width = len + 'px'; el.style.height = big > .66 ? '2px' : '1px';
+    const lit = .6 + big * .4;
+    el.animate([{ translate: `${x}px ${y}px`, opacity: 0 }, { opacity: lit, offset: .2 }, { opacity: lit, offset: .55 },
+      { translate: `${x + Math.cos(rad) * far}px ${y + Math.sin(rad) * far}px`, opacity: 0 }], { duration: 850 + Math.random() * 500 + big * 300, delay: wait, easing: 'cubic-bezier(.3,0,.7,1)' });
   }
+  // several at once fly the same way, like a real shower
+  function shower(n) {
+    const deg = Math.random() < .5 ? 24 + Math.random() * 12 : 156 - Math.random() * 12;
+    for (let k = 0; k < n; k++) shoot(deg + (Math.random() - .5) * 5, k * (170 + Math.random() * 260));
+  }
+  $$('main > section:not(.hero):not(.sky)').forEach(el => seen(el, base => setTimeout(() => shower(Math.random() < .35 ? 3 : 2), base + 300), .1));
 
   const motion = $('motion');
   const label = () => { motion.setAttribute('aria-pressed', still); motion.textContent = still ? 'Play motion' : 'Pause motion'; };
@@ -486,25 +512,39 @@
     star.z = lerp(star.z, v.kind === 'hero' ? -.7 + 2.3 * ease(clamp((1.06 - off) / .4, 0, 1)) : -.7, soft(7));
     pulse.at += dt * 3.2; pulse.power *= Math.exp(-dt * 1.1);
     const on = ease(dawn), shown = v.kind === 'field' ? 1 : v.level;
+    // The sky fills with stars below the top of the page, and thins out again behind the stars that are being counted.
+    const fb = field.getBoundingClientRect(), cover = clamp((Math.min(fb.bottom, H) - Math.max(fb.top, 0)) / Math.min(H, fb.height || H), 0, 1);
+    const deep = lerp(.3, 1, ease(clamp(y / (H * .85), 0, 1))) * (1 - .8 * ease(cover));
     window.Space.draw({ time, x: v.x, y: v.y, r: v.r, ring: v.ring, k: v.k, key: v.key, glint: star.glint * shown * on, big: v.big,
       fade: v.level * (.08 + .92 * on), sky: ease(clamp(dawn * 1.7, 0, 1)), warp: still ? 0 : clamp(Math.abs(speed) / 1500, 0, 1) * 3.2,
-      drift: y / H, sx: star.x, sy: star.y, sz: star.z, pulseAt: pulse.at, pulse: pulse.power });
+      drift: y / H, deep, sx: star.x, sy: star.y, sz: star.z, pulseAt: pulse.at, pulse: pulse.power });
 
-    // every card flips through its screenshots while it is on screen, faster under the cursor
-    if (!still && !document.hidden) cards.forEach(c => {
-      if (!c.seen && !c.on) return;
-      c.t += dt;
-      if (c.t > (c.on ? 1.5 : 5.4)) show(c, (c.shot + 1) % c.g.alt.length);
-    });
+    // A card flips through its screenshots only while the mouse rests on it, or the keyboard is on it.
+    // Which card that is gets asked every frame, because the row slides along under a mouse that is not
+    // moving. A touch screen has no mouse to rest anywhere, so there the pictures change by themselves.
+    if (!still && !document.hidden) {
+      const at = pointer.mouse && pointer.inside ? document.elementFromPoint(pointer.x, pointer.y) : null, hot = at && at.closest('.game');
+      cards.forEach(c => {
+        const on = c.el === hot || c.keyed;
+        if (on && !c.on) c.t = Math.max(c.t, .9); // the first change comes quickly
+        c.on = on;
+        if (!on && (canHover || !c.seen)) return;
+        c.t += dt;
+        if (c.t > (on ? 1.5 : 5.4)) show(c, (c.shot + 1) % c.g.alt.length);
+      });
+    }
     drift(dt);
-    const fb = field.getBoundingClientRect();
     if (fb.bottom > 0 && fb.top < H) {
       if (sky.born && sky.birth < 1) sky.birth = still ? 1 : Math.min(1, sky.birth + dt / 1.9);
       sky.mix = still ? sky.want : clamp(sky.mix + Math.sign(sky.want - sky.mix) * dt / 2.1, 0, 1);
       if (Math.abs(sky.want - sky.mix) < .012) sky.mix = sky.want;
       window.Stars.draw({ time, mix: sky.mix, mx: sky.mx, my: sky.my, hover: sky.hover, birth: sky.birth });
     }
-    if (begun && !still && !document.hidden && time > nextComet) { nextComet = time + 6 + Math.random() * 9; shoot(); }
+    if (begun && !still && !document.hidden && time > nextComet) {
+      const top = y < H * .8;
+      nextComet = time + (top ? 6 + Math.random() * 9 : cover > .5 ? 5 + Math.random() * 6 : 2.6 + Math.random() * 4.2);
+      top || Math.random() > .25 ? shoot() : shower(2);
+    } else if (y >= H * .8 && nextComet - time > 7) nextComet = time + 2 + Math.random() * 3; // a long wait set at the top is cut short further down
 
     // Everything below writes to the page, so it comes after all the measuring above.
     const moved = scrubs.filter(sc => sc.on).map(sc => { const b = sc.el.getBoundingClientRect(); return [sc.el, clamp((H - b.top) / (H + b.height), 0, 1).toFixed(3)]; });

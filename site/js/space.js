@@ -1,11 +1,12 @@
-/* The backdrop: a ringed planet, drawn in a single fragment shader. A steady sun keeps it lit;
-   the four-point star that follows the pointer adds its own light on top.
+/* The backdrop: a sky of stars and a ringed planet, drawn in a single fragment shader. A steady sun
+   keeps the planet lit; the four-point star that follows the pointer adds its own light on top.
+   Below the top of the page the sky fills in (deep): more stars in three layers, and lit clouds of gas.
    Space.draw(state) takes positions in CSS pixels, y measured down from the top. */
 (() => {
   const TILT = 18.5 * Math.PI / 180; // the angle of the ring in the Astron logo
   const FRAG = `
 precision highp float;
-uniform vec2 uRes; uniform float uScale, uTime, uK, uGlint, uFade, uDrift, uBig, uKey, uSky, uWarp;
+uniform vec2 uRes; uniform float uScale, uTime, uK, uGlint, uFade, uDrift, uBig, uKey, uSky, uWarp, uDeep;
 uniform vec4 uPlanet; uniform vec3 uStar; uniform vec2 uPulse;
 const float CA = ${Math.cos(TILT).toFixed(5)}, SA = ${Math.sin(TILT).toFixed(5)};
 const vec3 DEEP = vec3(.075,.185,.30), ICE = vec3(.70,.88,1.);
@@ -22,6 +23,20 @@ float specks(vec2 p, float cell, float keep, float stretch){
   vec2 o=(vec2(hash(g+7.1),hash(g+3.7))-.5)*.7, v=(f-o)*cell; v.y/=stretch; float d=length(v), b=(h-keep)/(1.-keep);
   return smoothstep(1.5,0.,d)*(.25+.75*b)*(.72+.28*sin(uTime*(.6+b*1.8)+h*90.));
 }
+// A star of the deeper sky, the one that fills in below the top of the page: its own size, a tint
+// somewhere between ice blue and warm white, and a slow twinkle. With points on, the brightest ones
+// get the four thin points of the star in the logo.
+vec3 fleck(vec2 p, float cell, float keep, float size, float stretch, float points){
+  vec2 g=floor(p/cell), f=fract(p/cell)-.5; float h=hash(g);
+  if(h<keep) return vec3(0.);
+  float b=(h-keep)/(1.-keep), tw=.56+.44*sin(uTime*(.5+b*2.1)+h*90.);
+  vec2 o=(vec2(hash(g+7.1),hash(g+3.7))-.5)*.7, v=(f-o)*cell; v.y/=stretch;
+  float d=length(v), s=size*(.7+.45*b), light=smoothstep(s,0.,d);
+  if(points>0.){ vec2 a=abs(v);
+    light += exp(-d/(s*1.7))*.22 + (exp(-a.y*1.9-a.x*.2)+exp(-a.x*1.9-a.y*.2))*smoothstep(.4,.9,b)*.55; }
+  vec3 tint=mix(vec3(.60,.80,1.),vec3(1.,.94,.86),smoothstep(.55,.95,hash(g+1.3)));
+  return tint*light*(.22+.78*b*b)*tw;
+}
 
 void main(){
   vec2 p = gl_FragCoord.xy/uScale;
@@ -34,12 +49,21 @@ void main(){
 
   // empty space, with gas that only shows where the star lights it
   vec2 f = p/900.;
-  float gas = fbm(f*2.3 + .9*fbm(f*1.6+uTime*.012) + vec2(0.,uDrift*.25));
+  float gas = fbm(f*2.3 + .9*fbm(f*1.6+uTime*.012) - vec2(0.,uDrift*.25));
   vec3 col = vec3(.0035,.0055,.0075);
   col += DEEP*gas*gas*1.15*exp(-le*2.7)*uFade;
   vec2 dir = e/max(le,1e-4);
   col += DEEP*smoothstep(.42,1.,noise(dir*4.5+vec2(uTime*.06,-uTime*.045)))*exp(-le*3.4)*.16*uFade*uGlint;
-  col += ICE*(specks(p+vec2(0.,uDrift*60.),46.,.88,1.+uWarp*1.3)*.13 + specks(p*1.01+vec2(40.,uDrift*140.),130.,.80,1.+uWarp*3.)*.34)*uSky;
+  // Every layer of stars slides up with the page as it is scrolled, the far ones slowly and the near ones faster.
+  col += ICE*(specks(p-vec2(0.,uDrift*60.),46.,.88,1.+uWarp*1.3)*.13 + specks(p*1.01+vec2(40.,-uDrift*140.),130.,.80,1.+uWarp*3.)*.34)*uSky;
+  // The deeper sky: fine dust, a middle layer and a few bright stars, all drifting sideways on their own,
+  // over clouds of gas that are faintly lit all the time.
+  if(uDeep>.003){
+    col += (fleck(p+vec2(uTime*1.1,-uDrift*38.),27.,.62,1.3,1.+uWarp*.9,0.)*.3
+          + fleck(p*1.003+vec2(13.+uTime*2.6,-uDrift*105.),66.,.66,1.6,1.+uWarp*2.2,0.)*.62
+          + fleck(p+vec2(71.+uTime*5.,-uDrift*230.),190.,.62,2.4,1.+uWarp*1.6,1.)*1.)*uSky*uDeep;
+    col += mix(DEEP,vec3(.10,.11,.30),.5*noise(f*.9+5.))*smoothstep(.40,.80,gas)*.5*uSky*uDeep;
+  }
 
   // ring, lying in a plane through the planet
   vec2 w = vec2(CA*q.x+SA*q.y, (CA*q.y-SA*q.x)/uK);
@@ -119,7 +143,7 @@ void main(){
   const loc = gl.getAttribLocation(prog, 'a');
   gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const u = {};
-  for (const n of ['uRes', 'uScale', 'uTime', 'uK', 'uGlint', 'uFade', 'uDrift', 'uBig', 'uKey', 'uSky', 'uWarp', 'uPlanet', 'uStar', 'uPulse']) u[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uRes', 'uScale', 'uTime', 'uK', 'uGlint', 'uFade', 'uDrift', 'uBig', 'uKey', 'uSky', 'uWarp', 'uDeep', 'uPlanet', 'uStar', 'uPulse']) u[n] = gl.getUniformLocation(prog, n);
 
   let W = 1, H = 1, quality = 1, scale = 1, slow = 0;
   api.resize = () => {
@@ -136,7 +160,7 @@ void main(){
   };
   api.draw = s => {
     gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uScale, scale); gl.uniform1f(u.uTime, s.time);
-    gl.uniform1f(u.uK, s.k); gl.uniform1f(u.uGlint, s.glint); gl.uniform1f(u.uFade, s.fade); gl.uniform1f(u.uDrift, s.drift); gl.uniform1f(u.uBig, s.big); gl.uniform1f(u.uKey, s.key); gl.uniform1f(u.uSky, s.sky); gl.uniform1f(u.uWarp, s.warp);
+    gl.uniform1f(u.uK, s.k); gl.uniform1f(u.uGlint, s.glint); gl.uniform1f(u.uFade, s.fade); gl.uniform1f(u.uDrift, s.drift); gl.uniform1f(u.uBig, s.big); gl.uniform1f(u.uKey, s.key); gl.uniform1f(u.uSky, s.sky); gl.uniform1f(u.uWarp, s.warp); gl.uniform1f(u.uDeep, s.deep || 0);
     gl.uniform4f(u.uPlanet, s.x, H - s.y, s.r, s.ring);
     gl.uniform3f(u.uStar, s.sx, H - s.sy, s.sz);
     gl.uniform2f(u.uPulse, s.pulseAt, s.pulse);
