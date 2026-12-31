@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Astron Games: logo ideas, round three</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;display=swap">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 1800px; background: #020304; color: #f7fafc; font: 400 17px/1.5 "Mona Sans", sans-serif; -webkit-font-smoothing: antialiased; }
+  /* every mark is drawn in a main colour, a shade and the colour behind it, so the same drawing works on dark and on light */
+  .dark { --c1: #f7fafc; --c2: #7fb2d9; --bg: #020304; color: var(--c1); background: var(--bg); }
+  .light { --c1: #06090d; --c2: #4a86bb; --bg: #f2f5f7; color: var(--c1); background: var(--bg); }
+  .tile { --c1: #f7fafc; --c2: #7fb2d9; --bg: #0b0f14; color: var(--c1); background: var(--bg); display: grid; place-items: center; }
+  .bar { --c1: #f7fafc; --c2: #7fb2d9; --bg: #07090c; background: var(--bg); }
+  .sheet { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .opt { padding: 44px 44px 36px; border-left: 1px solid rgba(255,255,255,.08); }
+  .opt:first-child { border-left: 0; }
+  .tag { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+  .what { color: #8a949e; margin-top: 2px; min-height: 4.6em; max-width: 30em; }
+  .big { display: grid; place-items: center; height: 330px; }
+  .lock { display: flex; align-items: center; height: 170px; }
+  .light.strip { display: flex; align-items: center; height: 130px; padding: 0 26px; }
+  .small { display: flex; align-items: center; gap: 22px; margin-top: 26px; color: #8a949e; font-size: 14px; }
+  .bars { padding: 6px 44px 44px; }
+  .bars p { margin: 0 0 14px; color: #8a949e; }
+  .row { display: grid; grid-template-columns: 34px 1fr; align-items: center; margin-top: 10px; font-size: 22px; font-weight: 700; }
+  .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 72px; padding: 0 28px; border-bottom: 1px solid rgba(255,255,255,.1); font-size: 15px; font-weight: 600; color: #aab4bd; }
+  .bar .logo { color: #f7fafc; justify-self: start; }
+  .bar nav { display: flex; gap: 34px; white-space: nowrap; }
+  .bar b { justify-self: end; padding: 9px 16px; border: 1px solid rgba(255,255,255,.42); color: #f7fafc; font-weight: 600; white-space: nowrap; }
+  svg { display: block; overflow: visible; }
+  .logo { display: inline-flex; align-items: center; color: var(--c1); white-space: nowrap; line-height: 1; }
+  .col { display: inline-flex; flex-direction: column; }
+</style>
+</head>
+<body>
+<div class="sheet dark" id="sheet"></div>
+<script>
+const n = v => +v.toFixed(2);
+const band = (rx, ry, ix, iy) => `M${-rx} 0a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0ZM${-ix} 0a${ix} ${iy} 0 1 0 ${2 * ix} 0a${ix} ${iy} 0 1 0 ${-2 * ix} 0Z`;
+let uid = 0, CAP = .729;
+const svg = (vb, h, body) => `<svg viewBox="${vb.join(' ')}" height="${n(h)}" width="${n(h * vb[2] / vb[3])}" aria-hidden="true">${body}</svg>`;
+// A ring is drawn in two goes: the far half first, then whatever it goes round, then the near half with a gap cut round it.
+const halves = id => `<clipPath id="${id}far"><rect x="-160" y="-90" width="320" height="90.3"/></clipPath><clipPath id="${id}near"><rect x="-160" y="-.3" width="320" height="90.3"/></clipPath><clipPath id="${id}farcut"><rect x="-160" y="-90" width="320" height="89.2"/></clipPath><clipPath id="${id}nearcut"><rect x="-160" y=".8" width="320" height="90"/></clipPath>`;
+const ringBack = (id, d, at, fill = 'var(--c2)', gap = 0, bg = 'var(--bg)') => `<g transform="${at}">${gap ? `<path d="${d}" fill-rule="evenodd" clip-path="url(#${id}farcut)" fill="${bg}" stroke="${bg}" stroke-width="${gap * 2}"/>` : ''}<path d="${d}" fill-rule="evenodd" clip-path="url(#${id}far)" fill="${fill}"/></g>`;
+const ringFront = (id, d, at, gap, fill = 'var(--c1)', bg = 'var(--bg)') => `<g transform="${at}"><path d="${d}" fill-rule="evenodd" clip-path="url(#${id}nearcut)" fill="${bg}" stroke="${bg}" stroke-width="${gap * 2}"/><path d="${d}" fill-rule="evenodd" clip-path="url(#${id}near)" fill="${fill}"/></g>`;
+
+/* 1. Ringed star. "Astron" is Greek for star, and the site is built round Saturn: so, a star wearing Saturn's ring.
+      The star is cut like a gem, each point half in light and half in shade. */
+function star(h, o = {}) {
+  const id = 's' + uid++, Ro = 52, Ri = 25, gap = o.gap || 6, tilt = 10, cy = -6;
+  const d = o.ring || band(92, 21, 77, 12), at = `translate(0 ${cy}) rotate(${-tilt})`;
+  const pts = [...Array(10)].map((_, k) => { const r = k % 2 ? Ri : Ro, a = (k * 36 - 90) * Math.PI / 180; return [n(r * Math.cos(a)), n(r * Math.sin(a))]; });
+  const poly = pts.map(p => p.join(' ')).join(' ');
+  const facets = pts.map((p, k) => k % 2 ? '' : `M0 0L${p.join(' ')}L${pts[k + 1].join(' ')}Z`).join('');
+  return svg(o.box || [-96, -57, 192, 104], h, `<defs>${halves(id)}</defs>${ringBack(id, d, at)}
+    <polygon points="${poly}" fill="var(--bg)" stroke="var(--bg)" stroke-width="${gap * 2}"/>
+    <polygon points="${poly}" fill="var(--c1)"/>${o.flat ? '' : `<path d="${facets}" fill="var(--c2)"/>`}
+    ${ringFront(id, d, at, gap)}
+    ${o.moon === false ? '' : `<g transform="${at}"><circle cx="${n((o.mx || 84.5) * Math.cos(-.62))}" cy="${n((o.my || 16.5) * Math.sin(-.62))}" r="${6.5 + gap * .75}" fill="var(--bg)"/><circle cx="${n((o.mx || 84.5) * Math.cos(-.62))}" cy="${n((o.my || 16.5) * Math.sin(-.62))}" r="6.5" fill="var(--c1)"/></g>`}`);
+}
+const word1 = f => `<span class="col" style="gap:${n(f * .2)}px"><span style="display:inline-flex;align-items:baseline;font-size:${n(f)}px;font-weight:800;font-stretch:125%;letter-spacing:.05em">ASTR<span style="display:inline-block;margin:0 ${n(f * .0)}px 0 ${n(-f * .04)}px;transform:translateY(${n(f * CAP * .1)}px)">${star(f * CAP * 1.3, { ring: band(78, 18, 65, 10.5), box: [-82, -57, 164, 104], moon: false })}</span>N</span><span style="font-size:${n(f * .3)}px;font-weight:600;font-stretch:125%;letter-spacing:.62em;padding-left:.1em">GAMES</span></span>`;
+
+/* 2. Apex. A heavy A leaning forward over Saturn. The planet's ring is threaded through the letter, behind one leg
+      and in front of the other, and makes its bar. */
+function apex(h) {
+  const id = 'a' + uid++, gap = 4.5, tilt = 14, px = -2.5, py = 24, R = 17;
+  const d = band(82, 13.5, 70, 6.5), at = `translate(-6 25) rotate(${-tilt})`, lean = 'skewX(-6)';
+  const A = 'M-10 -72H10L68 70H42L0 -32.8L-42 70H-68Z', leftLeg = 'M-10 -72H0V-32.8L-42 70H-68Z';
+  return svg([-90, -75, 168, 148], h, `<defs>${halves(id)}<clipPath id="${id}right"><rect x="24" y="-40" width="140" height="80"/></clipPath></defs>
+    <path d="${A}" transform="${lean}" fill="var(--c1)"/>
+    <g transform="${at}"><ellipse rx="${82 + gap}" ry="${13.5 + gap}" fill="var(--bg)" clip-path="url(#${id}right)"/></g>
+    ${ringBack(id, d, at)}
+    <circle cx="${px}" cy="${py}" r="${R + gap}" fill="var(--bg)"/><circle cx="${px}" cy="${py}" r="${R}" fill="var(--c1)"/>
+    ${ringFront(id, d, at, gap)}
+    <g transform="${lean}"><path d="M-39.4 0L-68 70M-13.4 0L-42 70" stroke="var(--bg)" stroke-width="${gap * 2}" fill="none"/><path d="${leftLeg}" fill="var(--c1)"/></g>`);
+}
+const word2 = f => `<span class="col" style="gap:${n(f * .2)}px;font-size:${n(f)}px;font-stretch:112%;letter-spacing:.06em"><span style="font-weight:800">ASTRON</span><span style="font-weight:400">GAMES</span></span>`;
+
+/* 3. Visor. An astronaut's helmet with Saturn coming up in the glass. A face for the studio, the way game studios have mascots. */
+function visor(h) {
+  const id = 'v' + uid++, glass = '#0e2033', white = '#f7fafc';
+  const shell = `x="12" y="20" width="104" height="94" rx="46"`;
+  const d = band(33, 8.5, 25, 4.2), at = `translate(76 72) rotate(-20)`;
+  return svg([0, 0, 128, 128], h, `<defs>${halves(id)}<clipPath id="${id}s"><rect ${shell}/></clipPath><clipPath id="${id}g"><rect x="29" y="46" width="70" height="42" rx="19"/></clipPath></defs>
+    <path d="M91 30L103 11" stroke="var(--c1)" stroke-width="4.5" stroke-linecap="round"/><circle cx="104" cy="9" r="5.5" fill="var(--c1)"/>
+    <rect x="3" y="52" width="18" height="30" rx="5" fill="var(--c1)"/><rect x="107" y="52" width="18" height="30" rx="5" fill="var(--c1)"/>
+    <path d="M36 108H92L99 124H29Z" fill="var(--c1)"/>
+    <rect ${shell} fill="var(--bg)" stroke="var(--bg)" stroke-width="8"/>
+    <g clip-path="url(#${id}s)"><rect ${shell} fill="var(--c2)"/><rect x="7" y="16" width="104" height="94" rx="46" fill="var(--c1)"/></g>
+    <rect x="23" y="40" width="82" height="54" rx="25" fill="var(--bg)"/>
+    <rect x="29" y="46" width="70" height="42" rx="19" fill="${glass}"/>
+    <g clip-path="url(#${id}g)">
+      ${ringBack(id, d, at, white)}<circle cx="76" cy="72" r="19.5" fill="${glass}"/><circle cx="76" cy="72" r="16" fill="#8cc0e8"/>${ringFront(id, d, at, 3.5, white, glass)}
+      <circle cx="43" cy="60" r="2.2" fill="${white}"/><circle cx="54" cy="75" r="1.4" fill="${white}"/><circle cx="58" cy="56" r="1.2" fill="${white}"/>
+    </g>`);
+}
+const word3 = f => `<span class="col" style="gap:${n(f * .12)}px;font-size:${n(f)}px;font-weight:800;font-stretch:100%;letter-spacing:.02em"><span>ASTRON</span><span>GAMES</span></span>`;
+
+const marks = { 1: star, 2: apex, 3: visor }, words = { 1: word1, 2: word2, 3: word3 };
+const logo = (k, h) => k === '1' ? `<span class="logo">${word1(h * .62)}</span>`
+  : `<span class="logo">${marks[k](h)}<span style="margin-left:${n(h * .24)}px">${words[k](h * (k === '2' ? .36 : .4))}</span></span>`;
+const about = {
+  1: ['1. Ringed star', '“Astron” is Greek for star, and your site is built round Saturn. So: a star cut like a gem, wearing Saturn’s ring, with a planet in orbit. It takes the O’s place in the name.'],
+  2: ['2. Apex', 'A heavy A leaning forward over Saturn. The planet’s ring is threaded through the letter, behind one leg and in front of the other, and makes its bar.'],
+  3: ['3. Visor', 'An astronaut’s helmet with Saturn coming up in the glass. A face for the studio, the way game studios have mascots.'] };
+const size = { 1: 215, 2: 250, 3: 250 }, icon = { 1: .56, 2: .74, 3: .8 };
+
+document.fonts.load('800 100px "Mona Sans"').then(() => {
+  const zoom = new URLSearchParams(location.search).get('zoom');
+  if (zoom) { document.body.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr"><div class="dark" style="padding:50px;display:grid;gap:50px;justify-items:start">${marks[zoom](420)}${logo(zoom, 120)}${logo(zoom, 40)}</div><div class="light" style="padding:50px;display:grid;gap:50px;justify-items:start;align-content:start">${marks[zoom](420)}${logo(zoom, 120)}</div></div>`; return; }
+  document.getElementById('sheet').innerHTML = Object.keys(marks).map(k => `<section class="opt">
+    <div class="tag">${about[k][0]}</div><div class="what">${about[k][1]}</div>
+    <div class="big">${marks[k](size[k])}</div>
+    <div class="lock">${logo(k, 96)}</div>
+    <div class="light strip">${logo(k, 70)}</div>
+    <div class="small">${[96, 48, 32].map(s => `<span class="tile" style="width:${s}px;height:${s}px">${marks[k](s * icon[k], {})}</span>`).join('')}<span>As an icon: 96, 48 and 32 px</span></div>
+  </section>`).join('');
+  document.getElementById('sheet').insertAdjacentHTML('afterend', `<div class="bars"><p>In the site's menu bar, at its real size</p>` + Object.keys(marks).map(k => `<div class="row"><span>${k}</span><div class="bar">${logo(k, 40)}<nav><span>Stats</span><span>Games</span><span>What we do</span></nav><b>Contact us</b></div></div>`).join('') + `</div>`);
+});
+</script>
+</body>
+</html>

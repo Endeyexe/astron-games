@@ -6,7 +6,7 @@
   const TILT = 18.5 * Math.PI / 180; // the angle of the ring in the Astron logo
   const FRAG = `
 precision highp float;
-uniform vec2 uRes; uniform float uScale, uTime, uK, uGlint, uFade, uDrift, uBig, uKey, uSky, uWarp, uDeep;
+uniform vec2 uRes; uniform float uScale, uTime, uK, uGlint, uFade, uDrift, uBig, uKey, uSky, uWarp, uDeep, uFront;
 uniform vec4 uPlanet; uniform vec3 uStar; uniform vec2 uPulse;
 const float CA = ${Math.cos(TILT).toFixed(5)}, SA = ${Math.sin(TILT).toFixed(5)};
 const vec3 DEEP = vec3(.075,.185,.30), ICE = vec3(.70,.88,1.);
@@ -115,7 +115,9 @@ void main(){
   float body4 = smoothstep(0.,.42,1.-(sqrt(a.x/.085)+sqrt(a.y/.125)));
   float halo = .0009/(le*le+.0011)*.55 + exp(-le*5.5)*.07;
   float lines = .0007/(a.x+.0007)*exp(-a.y*11.)*.16 + .0007/(a.y+.0007)*exp(-a.x*9.)*.2;
-  float seen = mix(1.-inside, 1., smoothstep(-.1,.1,S.z));
+  // At the top of the page (uFront) the star is always drawn over the planet, and its depth only decides
+  // which side of the planet it lights. At the foot of the page it still rises from behind the horizon.
+  float seen = max(uFront, mix(1.-inside, 1., smoothstep(-.1,.1,S.z)));
   col += (vec3(1.)*body4*2.2 + mix(ICE,vec3(1.),.35)*(halo+lines))*seen*uGlint;
 
   col = 1.-exp(-col*1.3);
@@ -143,7 +145,7 @@ void main(){
   const loc = gl.getAttribLocation(prog, 'a');
   gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const u = {};
-  for (const n of ['uRes', 'uScale', 'uTime', 'uK', 'uGlint', 'uFade', 'uDrift', 'uBig', 'uKey', 'uSky', 'uWarp', 'uDeep', 'uPlanet', 'uStar', 'uPulse']) u[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uRes', 'uScale', 'uTime', 'uK', 'uGlint', 'uFade', 'uDrift', 'uBig', 'uKey', 'uSky', 'uWarp', 'uDeep', 'uFront', 'uPlanet', 'uStar', 'uPulse']) u[n] = gl.getUniformLocation(prog, n);
 
   let W = 1, H = 1, quality = 1, scale = 1, slow = 0;
   api.resize = () => {
@@ -160,7 +162,7 @@ void main(){
   };
   api.draw = s => {
     gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uScale, scale); gl.uniform1f(u.uTime, s.time);
-    gl.uniform1f(u.uK, s.k); gl.uniform1f(u.uGlint, s.glint); gl.uniform1f(u.uFade, s.fade); gl.uniform1f(u.uDrift, s.drift); gl.uniform1f(u.uBig, s.big); gl.uniform1f(u.uKey, s.key); gl.uniform1f(u.uSky, s.sky); gl.uniform1f(u.uWarp, s.warp); gl.uniform1f(u.uDeep, s.deep || 0);
+    gl.uniform1f(u.uK, s.k); gl.uniform1f(u.uGlint, s.glint); gl.uniform1f(u.uFade, s.fade); gl.uniform1f(u.uDrift, s.drift); gl.uniform1f(u.uBig, s.big); gl.uniform1f(u.uKey, s.key); gl.uniform1f(u.uSky, s.sky); gl.uniform1f(u.uWarp, s.warp); gl.uniform1f(u.uDeep, s.deep || 0); gl.uniform1f(u.uFront, s.front || 0);
     gl.uniform4f(u.uPlanet, s.x, H - s.y, s.r, s.ring);
     gl.uniform3f(u.uStar, s.sx, H - s.sy, s.sz);
     gl.uniform2f(u.uPulse, s.pulseAt, s.pulse);

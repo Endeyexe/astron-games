@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Astron Games logo options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;display=swap">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 1800px; background: #020304; color: #f7fafc; font: 400 17px/1.5 "Mona Sans", sans-serif; -webkit-font-smoothing: antialiased; }
+  .sheet { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .opt { padding: 44px 44px 40px; border-left: 1px solid rgba(255,255,255,.08); }
+  .opt:first-child { border-left: 0; }
+  .tag { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+  .what { color: #8a949e; margin-top: 2px; }
+  .big { display: grid; place-items: center; height: 330px; margin-top: 18px; background: radial-gradient(closest-side, rgb(40 84 130 / .22), transparent); }
+  .lock { display: flex; align-items: center; height: 150px; }
+  .bars { padding: 6px 44px 44px; }
+  .bars p { margin: 0 0 14px; color: #8a949e; }
+  .row { display: grid; grid-template-columns: 34px 1fr; align-items: center; margin-top: 10px; font-size: 22px; font-weight: 700; }
+  .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 72px; padding: 0 28px; background: #07090c; border-bottom: 1px solid rgba(255,255,255,.1); font-size: 15px; font-weight: 600; color: #aab4bd; }
+  .bar .logo { color: #f7fafc; }
+  .bar b { justify-self: end; }
+  .bar nav { display: flex; gap: 34px; white-space: nowrap; }
+  .bar b { white-space: nowrap; }
+  .bar b { padding: 9px 16px; border: 1px solid rgba(255,255,255,.42); color: #f7fafc; font-weight: 600; }
+  .small { display: flex; align-items: center; gap: 22px; margin-top: 26px; color: #8a949e; font-size: 14px; }
+  .tile { display: grid; place-items: center; background: #0b0f14; color: #f7fafc; }
+  .light { display: flex; align-items: center; height: 110px; margin-top: 22px; padding: 0 26px; background: #f2f5f7; color: #05070a; }
+  svg { display: block; overflow: visible; }
+  .logo { display: inline-flex; align-items: center; color: inherit; }
+  .word { display: flex; flex-direction: column; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet"></div>
+<script>
+const T = 18.5, c = Math.cos(T * Math.PI / 180), s = Math.sin(T * Math.PI / 180);
+const n = v => +v.toFixed(2);
+// a four-point star with hollowed sides: rv up and down, rh left and right, k how far the sides are pinched in
+const star = (x, y, rv, rh, k = .13) => `M${n(x)} ${n(y - rv)}Q${n(x + rh * k)} ${n(y - rv * k)} ${n(x + rh)} ${n(y)}Q${n(x + rh * k)} ${n(y + rv * k)} ${n(x)} ${n(y + rv)}Q${n(x - rh * k)} ${n(y + rv * k)} ${n(x - rh)} ${n(y)}Q${n(x - rh * k)} ${n(y - rv * k)} ${n(x)} ${n(y - rv)}Z`;
+// a ring seen at an angle, as the band between two ellipses about the same middle (thick at its ends, thin along its sides)
+const band = (rx, ry, ix, iy) => `M${-rx} 0a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0ZM${-ix} 0a${ix} ${iy} 0 1 0 ${2 * ix} 0a${ix} ${iy} 0 1 0 ${-2 * ix} 0Z`;
+// a point on the tilted ring, from its own coordinates to the drawing's
+const on = (cx, cy, u, v) => [cx + u * c + v * s, cy - u * s + v * c];
+let uid = 0;
+
+/* A. Delta: the closest to the logo you have. A swept A with a long tail, the ring behind its head and in front of its leg, the star between its legs. */
+function markA(h) {
+  const id = 'a' + uid++, W = 200, H = 126, cx = 100, cy = 64, gap = 5.5;
+  const delta = 'M113 2C125 20 138 38 150 58C139 47 131 37 122 37C104 38 80 74 37 124C58 88 92 38 113 2Z';
+  const ring = band(98, 27, 85, 23), st = star(127, 72, 24, 16);
+  const frame = `translate(${cx} ${cy}) rotate(${-T})`;
+  return `<svg viewBox="0 0 ${W} ${H}" height="${h}" width="${n(h * W / H)}" fill="currentColor" aria-hidden="true"><defs>
+    <clipPath id="${id}far"><rect x="-120" y="-60" width="240" height="60.3"/></clipPath><clipPath id="${id}near"><rect x="-120" y="-.3" width="240" height="60.3"/></clipPath>
+    <mask id="${id}m1" maskUnits="userSpaceOnUse" x="-10" y="-10" width="${W + 20}" height="${H + 20}"><rect x="-10" y="-10" width="${W + 20}" height="${H + 20}" fill="#fff"/><path d="${delta}" fill="#000" stroke="#000" stroke-width="${gap}" stroke-linejoin="round"/><path d="${st}" fill="#000" stroke="#000" stroke-width="${gap}" stroke-linejoin="round"/></mask>
+    <mask id="${id}m2" maskUnits="userSpaceOnUse" x="-10" y="-10" width="${W + 20}" height="${H + 20}"><rect x="-10" y="-10" width="${W + 20}" height="${H + 20}" fill="#fff"/><g transform="${frame}"><path d="${ring}" fill-rule="evenodd" clip-path="url(#${id}near)" fill="#000" stroke="#000" stroke-width="${gap}"/></g><path d="${st}" fill="#000" stroke="#000" stroke-width="${gap}" stroke-linejoin="round"/></mask>
+    <mask id="${id}m3" maskUnits="userSpaceOnUse" x="-10" y="-10" width="${W + 20}" height="${H + 20}"><rect x="-10" y="-10" width="${W + 20}" height="${H + 20}" fill="#fff"/><path d="${st}" fill="#000" stroke="#000" stroke-width="${gap}" stroke-linejoin="round"/></mask></defs>
+    <g mask="url(#${id}m1)"><g transform="${frame}"><path d="${ring}" fill-rule="evenodd" clip-path="url(#${id}far)"/></g></g>
+    <path d="${delta}" mask="url(#${id}m2)"/>
+    <g mask="url(#${id}m3)"><g transform="${frame}"><path d="${ring}" fill-rule="evenodd" clip-path="url(#${id}near)"/></g></g>
+    <path d="${st}"/></svg>`;
+}
+
+/* B. Orbit: the lightest. A plain A of two straight strokes, a thin ring for its crossbar, the star riding on the ring. */
+function markB(h) {
+  const id = 'b' + uid++, W = 168, H = 124, cx = 84, cy = 71, w = 11, gap = 5;
+  const legs = 'M46 130L84 16L122 130', rx = 78, ry = 21.5;
+  const [sx, sy] = on(cx, cy, rx * Math.cos(-.62), ry * Math.sin(-.62)), st = star(sx, sy, 19, 13);
+  const frame = `translate(${cx} ${cy}) rotate(${-T})`, oval = `<ellipse rx="${rx}" ry="${ry}" fill="none"`;
+  return `<svg viewBox="0 0 ${W} ${H}" height="${h}" width="${n(h * W / H)}" fill="currentColor" aria-hidden="true"><defs>
+    <clipPath id="${id}box"><rect x="0" y="0" width="${W}" height="118"/></clipPath>
+    <clipPath id="${id}far"><rect x="-120" y="-60" width="240" height="60.3"/></clipPath><clipPath id="${id}near"><rect x="-120" y="-.3" width="240" height="60.3"/></clipPath>
+    <mask id="${id}m1" maskUnits="userSpaceOnUse" x="-10" y="-10" width="${W + 20}" height="${H + 20}"><rect x="-10" y="-10" width="${W + 20}" height="${H + 20}" fill="#fff"/><path d="${legs}Z" fill="#000" stroke="#000" stroke-width="${w + 2 * gap}" stroke-miterlimit="10"/><path d="${st}" fill="#000" stroke="#000" stroke-width="${gap * 2}" stroke-linejoin="round"/></mask>
+    <mask id="${id}m2" maskUnits="userSpaceOnUse" x="-10" y="-10" width="${W + 20}" height="${H + 20}"><rect x="-10" y="-10" width="${W + 20}" height="${H + 20}" fill="#fff"/><g transform="${frame}"><g clip-path="url(#${id}near)">${oval} stroke="#000" stroke-width="${4.5 + 2 * gap}"/></g></g></mask>
+    <mask id="${id}m3" maskUnits="userSpaceOnUse" x="-10" y="-10" width="${W + 20}" height="${H + 20}"><rect x="-10" y="-10" width="${W + 20}" height="${H + 20}" fill="#fff"/><path d="${st}" fill="#000" stroke="#000" stroke-width="${gap * 2}" stroke-linejoin="round"/></mask></defs>
+    <g mask="url(#${id}m1)"><g transform="${frame}"><g clip-path="url(#${id}far)">${oval} stroke="currentColor" stroke-width="4.5"/></g></g></g>
+    <g clip-path="url(#${id}box)"><path d="${legs}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-miterlimit="10" mask="url(#${id}m2)"/></g>
+    <g mask="url(#${id}m3)"><g transform="${frame}"><g clip-path="url(#${id}near)">${oval} stroke="currentColor" stroke-width="4.5"/></g></g></g>
+    <path d="${st}"/></svg>`;
+}
+
+/* C. Solid: the boldest. A heavy A, a tapered ring cutting across it, the star as the gap under its point. Holds up at icon size. */
+function markC(h) {
+  const id = 'c' + uid++, W = 156, H = 124, cx = 78, cy = 82, gap = 6;
+  const A = 'M78 4L128 120H99L78 76L57 120H28Z';
+  const ring = band(76, 21, 64, 15.5), st = star(78, 47, 19, 12.5, .15);
+  const frame = `translate(${cx} ${cy}) rotate(${-T})`;
+  return `<svg viewBox="0 0 ${W} ${H}" height="${h}" width="${n(h * W / H)}" fill="currentColor" aria-hidden="true"><defs>
+    <clipPath id="${id}far"><rect x="-120" y="-60" width="240" height="60.3"/></clipPath><clipPath id="${id}near"><rect x="-120" y="-.3" width="240" height="60.3"/></clipPath>
+    <mask id="${id}m1" maskUnits="userSpaceOnUse" x="-10" y="-10" width="${W + 20}" height="${H + 20}"><rect x="-10" y="-10" width="${W + 20}" height="${H + 20}" fill="#fff"/><path d="${A}" fill="#000" stroke="#000" stroke-width="${gap}"/></mask>
+    <mask id="${id}m2" maskUnits="userSpaceOnUse" x="-10" y="-10" width="${W + 20}" height="${H + 20}"><rect x="-10" y="-10" width="${W + 20}" height="${H + 20}" fill="#fff"/><g transform="${frame}"><path d="${ring}" fill-rule="evenodd" clip-path="url(#${id}near)" fill="#000" stroke="#000" stroke-width="${gap}"/></g><path d="${st}" fill="#000"/></mask></defs>
+    <g mask="url(#${id}m1)"><g transform="${frame}"><path d="${ring}" fill-rule="evenodd" clip-path="url(#${id}far)"/></g></g>
+    <path d="${A}" mask="url(#${id}m2)"/>
+    <g transform="${frame}"><path d="${ring}" fill-rule="evenodd" clip-path="url(#${id}near)"/></g></svg>`;
+}
+
+// the name beside the mark, in the site's own typeface
+const words = {
+  A: h => `<span class="word" style="margin-left:${n(h * .34)}px;gap:${n(h * .14)}px"><span style="font-size:${n(h * .5)}px;font-weight:700;font-stretch:125%;letter-spacing:.2em;margin-right:-.2em">Astron</span><span style="font-size:${n(h * .215)}px;font-weight:500;font-stretch:125%;letter-spacing:.78em;color:inherit;opacity:.72">Games</span></span>`,
+  B: h => `<span class="word" style="margin-left:${n(h * .36)}px"><span style="font-size:${n(h * .36)}px;font-weight:500;font-stretch:112%;letter-spacing:.26em">Astron&nbsp;Games</span></span>`,
+  C: h => `<span class="word" style="margin-left:${n(h * .32)}px;gap:${n(h * .06)}px"><span style="font-size:${n(h * .5)}px;font-weight:800;font-stretch:108%;letter-spacing:.015em">Astron</span><span style="font-size:${n(h * .5)}px;font-weight:300;font-stretch:108%;letter-spacing:.015em">Games</span></span>`,
+};
+const marks = { A: markA, B: markB, C: markC };
+const logo = (k, h) => `<span class="logo">${marks[k](h)}${words[k](h)}</span>`;
+const about = { A: ['A. Delta', 'Closest to your current logo'], B: ['B. Orbit', 'The lightest and simplest'], C: ['C. Solid', 'The boldest; reads at icon size'] };
+const only = new URLSearchParams(location.search).get('only');
+document.getElementById('sheet').innerHTML = Object.keys(marks).filter(k => !only || only === k).map(k => `<section class="opt">
+  <div class="tag">${about[k][0]}</div><div class="what">${about[k][1]}</div>
+  <div class="big">${marks[k](230)}</div>
+  <div class="lock">${logo(k, k === 'C' ? 92 : 84)}</div>
+  <div class="light">${logo(k, 58)}</div>
+  <div class="small"><span class="tile" style="width:96px;height:96px">${marks[k](56)}</span><span class="tile" style="width:48px;height:48px">${marks[k](28)}</span><span class="tile" style="width:32px;height:32px">${marks[k](19)}</span><span>As an icon: 96, 48 and 32 px</span></div>
+</section>`).join('');
+document.getElementById('sheet').insertAdjacentHTML('afterend', `<div class="bars"><p>In the site's menu bar, at its real size</p>` + Object.keys(marks).map(k => `<div class="row"><span>${k}</span><div class="bar">${logo(k, k === 'A' ? 42 : 40)}<nav><span>Stats</span><span>Games</span><span>What we do</span></nav><b>Contact us</b></div></div>`).join('') + `</div>`);
+</script>
+</body>
+</html>

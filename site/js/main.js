@@ -86,8 +86,9 @@
     }).join('') + (plus ? '<span class="ch plus">+</span>' : '') + '</span>';
   };
   $('hero-total').textContent = (Math.floor(total / 1e5) / 10) + ' million';
-  stat('n-visits', total); stat('n-favs', sum('favourites')); stat('n-ccu', peakCcu, false);
-  $('sky-count').textContent = fmt.format(window.Stars.counts.reduce((a, b) => a + b, 0)) + ' stars';
+  stat('n-visits', total); stat('n-ccu', peakCcu, false); stat('n-favs', sum('favourites')); stat('n-likes', sum('likes'));
+  $('sky-count').textContent = fmt.format(window.Stars.counts.reduce((a, b) => a + b, 0));
+  $('year').textContent = new Date().getFullYear();
   $('updated').dateTime = stats.updated;
   $('updated').textContent = new Date(stats.updated + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -111,18 +112,12 @@
   discord.url ? way(discord.label || 'Discord', discord.url) : discord.label ? way('Discord: ' + discord.label, '', discord.label) : way('Your Discord goes here');
   contact.email ? way(contact.email, 'mailto:' + contact.email) : way('Your email goes here');
 
-  /* ---------- Headings and the numbers panel ---------- */
+  /* ---------- Headings and the four stats ---------- */
   $$('h1, .head h2').forEach(split);
   $$('[data-rise]').forEach(el => { hide(el); seen(el, base => reveal(el, base)); });
-  const panel = $('totals');
-  hide(panel); seen(panel, base => reveal(panel, base));
-  $$('div', panel).forEach((cell, k) => {
+  $$('#totals div').forEach((cell, k) => {
     hide(cell);
-    seen(cell, base => {
-      const d = base + (innerWidth > 760 ? k * 170 : 0); // side by side they go one after another
-      reveal(cell, d, 4600);
-      setTimeout(() => cell.querySelector('dd').classList.add('done'), d + 2100);
-    }, .5);
+    seen(cell, base => reveal(cell, base + (k % 2) * 160, 4600), .5); // in each row the right one follows the left one
   });
 
   /* ---------- Games: the most played one as a wide banner, the rest as cards in a row that slides ---------- */
@@ -130,45 +125,27 @@
   const packed = window.ASTRON_FILES || {};
   const shot = (g, i) => { const path = `assets/${g.id}-${i + 1}.webp`; return packed[path] || path; };
   const ARROW = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
-  const fact = (label, n) => `<div><dd data-count="${n}" data-short${n >= 1e4 ? ' data-plus' : ''} title="${fmt.format(n)}">${short(n)}</dd><dt>${label}</dt></div>`;
-  // The game that gained the most visits between the last two readings from Roblox.
+  // A count is cut short and marked with a plus after it; a gain has its plus in front.
+  const fact = (label, n, gain) => `<div><dd data-count="${n}" data-short${gain ? ' data-gain' : n >= 1e4 ? ' data-plus' : ''} title="${fmt.format(n)}">${short(n)}</dd><dt>${label}</dt></div>`;
+  // The game that gained the most visits between the last two readings from Roblox says so, in figures, beside its other numbers.
   const riser = games.reduce((a, g) => g.gain > 9999 && (!a || g.gain > a.gain) ? g : a, null);
+  const sinceDay = new Date(stats.since + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   const cards = games.map((g, i) => {
-    const a = document.createElement('a'), top = i === 0, tag = top ? 'Most played' : g === riser ? 'Fastest growing' : '';
+    const a = document.createElement('a'), top = i === 0;
     a.className = 'game' + (top ? ' feature' : ''); a.href = g.url; a.target = '_blank'; a.rel = 'noopener';
     a.setAttribute('aria-label', `${g.name}: ${fmt.format(g.visits)} visits. Play on Roblox`);
-    // the banner sets its screenshot on a blurred copy of itself, so the picture is never cropped
-    a.innerHTML = `<div class="art">${top ? `<img class="back" src="${shot(g, 0)}" alt="" aria-hidden="true">` : ''}<div class="screen"><img src="${shot(g, 0)}" width="768" height="432" alt="${g.alt[0]}"><img class="over" src="${shot(g, 0)}" width="768" height="432" alt="" aria-hidden="true"><i class="wipe"></i>` +
-      `<span class="pill live"><i></i>Live</span>${tag ? `<span class="pill tag">${tag}</span>` : ''}<div class="bars">${'<i></i>'.repeat(g.alt.length)}</div></div></div>` +
+    a.innerHTML = `<div class="art"><div class="screen"><img src="${shot(g, 0)}" width="768" height="432" alt="${g.alt[0]}"><img class="over" src="${shot(g, 0)}" width="768" height="432" alt="" aria-hidden="true"><i class="wipe"></i>` +
+      `<div class="bars">${'<i></i>'.repeat(g.alt.length)}</div></div></div>` +
       `<div class="info"><div class="name"><h3>${g.name}</h3>${top ? '' : `<span class="go">${ARROW}</span>`}</div><p class="line">${g.line}</p>` +
-      `<dl class="facts">${fact('Visits', g.visits)}${fact('Favourites', g.favourites)}${top ? fact('Likes', g.likes) : ''}</dl>` +
+      `<dl class="facts">${fact('Visits', g.visits)}${fact('Favourites', g.favourites)}${top ? fact('Likes', g.likes) : g === riser ? fact('Visits since ' + sinceDay, g.gain, true) : ''}</dl>` +
       `${top ? `<span class="play">Play on Roblox ${ARROW}</span>` : ''}</div>`;
     if (top) $('grid').append(a);
-    else { // a card in the row rides in a holder, which is what slides; the card keeps its own tilt and entrance
+    else { // a card in the row rides in a holder, which is what slides; the card keeps its own entrance
       const slot = document.createElement('div');
       slot.className = 'slot'; slot.append(a); $('rail').append(slot);
     }
-    return { el: a, g, shot: 0, t: -i * 1.15, run: 0, on: false, keyed: false, seen: false, screen: a.querySelector('.screen'), under: a.querySelector('.screen img'), over: a.querySelector('.over'), back: a.querySelector('.back'), wipe: a.querySelector('.wipe'), bars: [...a.querySelectorAll('.bars i')] };
+    return { el: a, g, shot: 0, t: -i * 1.15, run: 0, on: false, keyed: false, seen: false, screen: a.querySelector('.screen'), under: a.querySelector('.screen img'), over: a.querySelector('.over'), wipe: a.querySelector('.wipe'), bars: [...a.querySelectorAll('.bars i')] };
   });
-
-  // Each card glows faintly in the main colour of the picture it is showing.
-  const tones = new Map(), dot = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-  dot.canvas.width = dot.canvas.height = 8;
-  function tone(img) {
-    const key = img.getAttribute('src');
-    if (!tones.has(key)) {
-      let rgb = '120 170 220';
-      try {
-        dot.drawImage(img, 0, 0, 8, 8);
-        const d = dot.getImageData(0, 0, 8, 8).data, c = [0, 0, 0];
-        for (let i = 0; i < d.length; i += 4) { c[0] += d[i]; c[1] += d[i + 1]; c[2] += d[i + 2]; }
-        const m = (c[0] + c[1] + c[2]) / 192;
-        rgb = c.map(v => Math.round(clamp(m + (v / 64 - m) * 1.9, 0, 255))).join(' '); // pushed away from grey
-      } catch (e) {}
-      tones.set(key, rgb);
-    }
-    return tones.get(key);
-  }
 
   // The next screenshot is wiped across the old one, the way these games clean a surface.
   const WIPE = 'cubic-bezier(.65,0,.2,1)';
@@ -181,32 +158,19 @@
     if (run !== c.run) return;
     [c.over, c.wipe].forEach(el => el.getAnimations().forEach(a => a.cancel()));
     c.under.src = c.over.src; c.over.src = src; c.under.alt = c.g.alt[si];
-    if (c.back) c.back.src = src;
-    c.el.style.setProperty('--glow', tone(next));
     if (still) return;
     const opts = { duration: 620, easing: WIPE };
     c.over.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], opts);
     c.wipe.animate([{ left: '0%', opacity: 1 }, { left: '100%', opacity: 1 }], opts);
   }
   const canHover = matchMedia('(hover: hover)').matches; // false on a phone, which has no mouse to rest on a card
-  cards.forEach((c, i) => {
+  cards.forEach(c => {
     c.bars[0].classList.add('on');
-    const first = () => c.el.style.setProperty('--glow', tone(c.under));
-    c.under.complete && c.under.naturalWidth ? first() : c.under.addEventListener('load', first, { once: true });
-    const flat = () => { c.el.style.setProperty('--rx', '0deg'); c.el.style.setProperty('--ry', '0deg'); };
-    c.el.addEventListener('pointerleave', flat);
     // a card reached with the keyboard shows its pictures the way one under the mouse does
     c.el.addEventListener('focus', () => { c.keyed = c.el.matches(':focus-visible'); });
-    c.el.addEventListener('blur', () => { c.keyed = false; flat(); });
-    // the card leans towards the cursor, and a light follows it
-    c.el.addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse' || still) return;
-      const b = c.el.getBoundingClientRect(), px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height, k = i ? 4.5 : 2.2;
-      c.el.style.setProperty('--rx', ((.5 - py) * k).toFixed(2) + 'deg'); c.el.style.setProperty('--ry', ((px - .5) * k).toFixed(2) + 'deg');
-      c.el.style.setProperty('--gx', (px * 100).toFixed(1) + '%'); c.el.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
-    });
+    c.el.addEventListener('blur', () => { c.keyed = false; });
     new IntersectionObserver(e => { c.seen = e[0].isIntersecting; }, { threshold: .3 }).observe(c.el);
-    // The card tips up into place, its picture is wiped in, then its numbers run up.
+    // The card rises into place, its picture is wiped in, then its numbers run up.
     hide(c.el);
     c.enter = d => {
       const waiting = c.el.classList.contains('wait');
@@ -394,12 +358,6 @@
     });
     el.addEventListener('pointerleave', () => { el.style.setProperty('--mx', '0px'); el.style.setProperty('--my', '0px'); });
   });
-  // a soft light follows the cursor across the numbers panel and the three cards
-  [panel, ...offers].forEach(el => el.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;
-    const b = el.getBoundingClientRect();
-    el.style.setProperty('--gx', ((e.clientX - b.left) / b.width * 100).toFixed(1) + '%'); el.style.setProperty('--gy', ((e.clientY - b.top) / b.height * 100).toFixed(1) + '%');
-  }));
   // Shooting stars cross the sky behind the page: one now and then at the top, more of them further
   // down, and a few together the first time each part of the page comes up.
   const comets = Array.from({ length: 5 }, () => { const el = document.createElement('i'); el.className = 'shoot'; el.setAttribute('aria-hidden', 'true'); document.body.append(el); return el; });
@@ -439,9 +397,8 @@
   /* ---------- Scene: one planet in the hero, its horizon behind the footer ---------- */
   const nav = $('nav'), hero = $('hero'), foot = $('contact');
   const links = $$('.nav nav a').map(a => ({ a, el: document.querySelector(a.hash), top: 0, end: 0 }));
-  const serif = $$('h1 em .w');
-  // things that move with the scroll position while they are on screen
-  const scrubs = [panel, ...offers].map(el => ({ el, on: false }));
+  // the three pictures under "What we do" move with the scroll position while they are on screen
+  const scrubs = offers.map(el => ({ el, on: false }));
   scrubs.forEach(s => new IntersectionObserver(e => { s.on = e[0].isIntersecting; }).observe(s.el));
   let W = innerWidth, H = innerHeight, tall = 1, dawn = still ? 1 : 0;
   function measure() {
@@ -453,13 +410,6 @@
     discs = window.Stars.layout(f.width, f.height);
     tags.forEach((t, i) => { t.style.transform = `translate(${discs[i].x}px,${discs[i].label}px)`; });
     links.forEach((l, i) => { l.top = l.el.offsetTop; l.end = l.top + l.el.offsetHeight; if (i) links[i - 1].end = l.top; });
-    // the colour runs once across each line of the serif words, not once per word
-    const rows = new Map();
-    serif.forEach(w => rows.set(w.offsetTop, [...(rows.get(w.offsetTop) || []), w]));
-    rows.forEach(row => {
-      const x0 = Math.min(...row.map(w => w.offsetLeft)), x1 = Math.max(...row.map(w => w.offsetLeft + w.offsetWidth));
-      row.forEach(w => { w.firstChild.style.backgroundSize = `${x1 - x0}px 100%`; w.firstChild.style.backgroundPosition = `${x0 - w.offsetLeft}px 0`; });
-    });
     wake();
   }
   function scene() {
@@ -480,7 +430,7 @@
   }
 
   /* ---------- Frame loop ---------- */
-  const star = { x: 0, y: 0, z: -.7, glint: 0, kind: '' };
+  const star = { x: 0, y: 0, z: -.7, glint: 0, kind: '', hold: 0, hx: 0, hy: 0 };
   let time = 12, last = 0, queued = false, lastY = scrollY, speed = 0;
   const wake = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
   const set = (el, name, value) => { const key = 'v' + name; if (el[key] !== value) { el[key] = value; el.style.setProperty(name, value); } };
@@ -495,18 +445,24 @@
     const since = performance.now() - pointer.at;
     const grip = still ? (since < 1e8 ? 1 : 0) : ease(clamp(1 - (since - 5000) / 2500, 0, 1));
 
-    let tx, ty;
+    let tx, ty, follow = 1;
     if (v.kind === 'hero') {
-      // At rest the star hangs off the planet's lower left; the pointer pulls it around.
+      // At rest the star hangs off the planet's lower left. A pointer on the planet's side of the page takes
+      // hold of it: the star then sits exactly under the pointer, with no lag, and goes home when it is let
+      // go of, which is when the pointer leaves that side or has not moved for a few seconds.
       const rx = v.rest[0] + Math.sin(time * .21) * v.r * .1, ry = v.rest[1] + Math.cos(time * .17) * v.r * .12;
-      tx = clamp(lerp(rx, lerp(v.x, pointer.x, .6), grip), v.keep[0], v.keep[2]);
-      ty = clamp(lerp(ry, lerp(v.y, pointer.y, .85), grip), v.keep[1], v.keep[3]);
+      const held = pointer.inside && since < 5000 && pointer.x >= v.keep[0] && pointer.x <= v.keep[2] && pointer.y >= v.keep[1] && pointer.y <= v.keep[3];
+      if (held) { star.hx = pointer.x; star.hy = pointer.y; }
+      star.hold = still ? +held : clamp(star.hold + (held ? dt / .26 : -dt / 1.1), 0, 1);
+      const h = ease(star.hold);
+      tx = lerp(rx, star.hx, h); ty = lerp(ry, star.hy, h);
     } else if (v.kind === 'foot') {
       tx = lerp(W * (.5 + .22 * Math.sin(time * .14)), clamp(pointer.x, W * .08, W * .92), grip);
       const dx = (tx - v.x) / v.r; ty = v.y - v.r * Math.sqrt(1 - dx * dx) - 16;
-    } else { tx = pointer.x; ty = pointer.y; }
+      follow = soft(8); star.hold = 0;
+    } else { tx = pointer.x; ty = pointer.y; star.hold = 0; }
     if (star.kind !== v.kind) { star.kind = v.kind; star.x = tx; star.y = ty; star.glint = 0; }
-    const s = soft(5); star.x = lerp(star.x, tx, s); star.y = lerp(star.y, ty, s);
+    star.x = lerp(star.x, tx, follow); star.y = lerp(star.y, ty, follow);
     star.glint = lerp(star.glint, v.glint, soft(4));
     const off = Math.hypot(star.x - v.x, star.y - v.y) / v.r;
     star.z = lerp(star.z, v.kind === 'hero' ? -.7 + 2.3 * ease(clamp((1.06 - off) / .4, 0, 1)) : -.7, soft(7));
@@ -517,7 +473,7 @@
     const deep = lerp(.3, 1, ease(clamp(y / (H * .85), 0, 1))) * (1 - .8 * ease(cover));
     window.Space.draw({ time, x: v.x, y: v.y, r: v.r, ring: v.ring, k: v.k, key: v.key, glint: star.glint * shown * on, big: v.big,
       fade: v.level * (.08 + .92 * on), sky: ease(clamp(dawn * 1.7, 0, 1)), warp: still ? 0 : clamp(Math.abs(speed) / 1500, 0, 1) * 3.2,
-      drift: y / H, deep, sx: star.x, sy: star.y, sz: star.z, pulseAt: pulse.at, pulse: pulse.power });
+      drift: y / H, deep, front: v.kind === 'hero' ? 1 : 0, sx: star.x, sy: star.y, sz: star.z, pulseAt: pulse.at, pulse: pulse.power });
 
     // A card flips through its screenshots only while the mouse rests on it, or the keyboard is on it.
     // Which card that is gets asked every frame, because the row slides along under a mouse that is not

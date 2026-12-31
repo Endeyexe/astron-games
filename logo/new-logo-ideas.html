@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Astron Games: new logo ideas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;display=swap">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 1800px; background: #020304; color: #f7fafc; font: 400 17px/1.5 "Mona Sans", sans-serif; -webkit-font-smoothing: antialiased; }
+  .sheet { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .opt { padding: 44px 44px 36px; border-left: 1px solid rgba(255,255,255,.08); }
+  .opt:first-child { border-left: 0; }
+  .tag { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+  .what { color: #8a949e; margin-top: 2px; min-height: 4.6em; max-width: 30em; }
+  .big { display: grid; place-items: center; height: 300px; margin-top: 10px; background: radial-gradient(closest-side, rgb(40 84 130 / .2), transparent); }
+  .lock { display: flex; align-items: center; height: 170px; }
+  .light { display: flex; align-items: center; height: 120px; padding: 0 26px; background: #f2f5f7; color: #05070a; }
+  .small { display: flex; align-items: center; gap: 22px; margin-top: 26px; color: #8a949e; font-size: 14px; }
+  .tile { display: grid; place-items: center; background: #0b0f14; color: #f7fafc; }
+  .bars { padding: 6px 44px 44px; }
+  .bars p { margin: 0 0 14px; color: #8a949e; }
+  .row { display: grid; grid-template-columns: 34px 1fr; align-items: center; margin-top: 10px; font-size: 22px; font-weight: 700; }
+  .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 72px; padding: 0 28px; background: #07090c; border-bottom: 1px solid rgba(255,255,255,.1); font-size: 15px; font-weight: 600; color: #aab4bd; }
+  .bar .logo { color: #f7fafc; justify-self: start; }
+  .bar nav { display: flex; gap: 34px; white-space: nowrap; }
+  .bar b { justify-self: end; padding: 9px 16px; border: 1px solid rgba(255,255,255,.42); color: #f7fafc; font-weight: 600; white-space: nowrap; }
+  svg { display: block; overflow: visible; }
+  .logo { display: inline-flex; align-items: center; color: inherit; white-space: nowrap; line-height: 1; }
+  .col { display: inline-flex; flex-direction: column; }
+  .spread { display: flex; justify-content: space-between; width: 0; min-width: 100%; }
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet"></div>
+<script>
+const T = 18.5, c = Math.cos(T * Math.PI / 180), s = Math.sin(T * Math.PI / 180);
+const n = v => +v.toFixed(2);
+const band = (rx, ry, ix, iy) => `M${-rx} 0a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0ZM${-ix} 0a${ix} ${iy} 0 1 0 ${2 * ix} 0a${ix} ${iy} 0 1 0 ${-2 * ix} 0Z`;
+let uid = 0, CAP = .73;
+
+/* 1. Saturn: a solid planet with its ring across the front. In the name it stands where the O is. */
+function saturn(h) {
+  const id = 's' + uid++, R = 50, gap = 6.5, ring = band(88, 24, 75, 15.5), W = 2 * 85, H = 100;
+  const frame = `rotate(${-T})`;
+  return `<svg viewBox="${-W / 2} ${-H / 2} ${W} ${H}" height="${n(h)}" width="${n(h * W / H)}" fill="currentColor" aria-hidden="true"><defs>
+    <clipPath id="${id}far"><rect x="-120" y="-60" width="240" height="60.3"/></clipPath><clipPath id="${id}near"><rect x="-120" y="-.3" width="240" height="60.3"/></clipPath>
+    <mask id="${id}m1" maskUnits="userSpaceOnUse" x="-100" y="-60" width="200" height="120"><rect x="-100" y="-60" width="200" height="120" fill="#fff"/><circle r="${R + gap}" fill="#000"/></mask>
+    <mask id="${id}m2" maskUnits="userSpaceOnUse" x="-100" y="-60" width="200" height="120"><rect x="-100" y="-60" width="200" height="120" fill="#fff"/><g transform="${frame}"><path d="${ring}" fill-rule="evenodd" clip-path="url(#${id}near)" fill="#000" stroke="#000" stroke-width="${gap * 2}"/></g></mask></defs>
+    <g mask="url(#${id}m1)"><g transform="${frame}"><path d="${ring}" fill-rule="evenodd" clip-path="url(#${id}far)"/></g></g>
+    <circle r="${R}" mask="url(#${id}m2)"/>
+    <g transform="${frame}"><path d="${ring}" fill-rule="evenodd" clip-path="url(#${id}near)"/></g></svg>`;
+}
+// the name with the planet for its O; f is the size of the letters
+const word1 = f => `<span class="col" style="gap:${n(f * .2)}px"><span style="display:inline-flex;align-items:baseline;font-size:${n(f)}px;font-weight:800;font-stretch:125%;letter-spacing:.05em">ASTR<span style="display:inline-block;margin:0 ${n(-f * .02)}px 0 ${n(-f * .06)}px;transform:translateY(${n(f * CAP * .04)}px)">${saturn(f * CAP * 1.08)}</span>N</span><span style="font-size:${n(f * .3)}px;font-weight:600;font-stretch:125%;letter-spacing:.62em;padding-left:.1em">GAMES</span></span>`;
+
+/* 2. Block: Saturn with square corners. One block, and the ring going round it. */
+function block(h) {
+  const id = 'b' + uid++, S = 39, gap = 6.5, ring = band(90, 24, 77, 15.5), W = 2 * 87, H = 100;
+  const frame = `rotate(${-T})`;
+  return `<svg viewBox="${-W / 2} ${-H / 2} ${W} ${H}" height="${n(h)}" width="${n(h * W / H)}" fill="currentColor" aria-hidden="true"><defs>
+    <clipPath id="${id}far"><rect x="-120" y="-60" width="240" height="60.3"/></clipPath><clipPath id="${id}near"><rect x="-120" y="-.3" width="240" height="60.3"/></clipPath>
+    <mask id="${id}m1" maskUnits="userSpaceOnUse" x="-100" y="-60" width="200" height="120"><rect x="-100" y="-60" width="200" height="120" fill="#fff"/><rect x="${-S - gap}" y="${-S - gap}" width="${2 * (S + gap)}" height="${2 * (S + gap)}" fill="#000"/></mask>
+    <mask id="${id}m2" maskUnits="userSpaceOnUse" x="-100" y="-60" width="200" height="120"><rect x="-100" y="-60" width="200" height="120" fill="#fff"/><g transform="${frame}"><path d="${ring}" fill-rule="evenodd" clip-path="url(#${id}near)" fill="#000" stroke="#000" stroke-width="${gap * 2}"/></g></mask></defs>
+    <g mask="url(#${id}m1)"><g transform="${frame}"><path d="${ring}" fill-rule="evenodd" clip-path="url(#${id}far)"/></g></g>
+    <rect x="${-S}" y="${-S}" width="${2 * S}" height="${2 * S}" mask="url(#${id}m2)"/>
+    <g transform="${frame}"><path d="${ring}" fill-rule="evenodd" clip-path="url(#${id}near)"/></g></svg>`;
+}
+const word2 = f => `<span class="col" style="gap:${n(f * .2)}px;font-size:${n(f)}px;font-stretch:112%;letter-spacing:.06em"><span style="font-weight:800">ASTRON</span><span style="font-weight:400">GAMES</span></span>`;
+
+/* 3. Alpha: the Greek letter that begins "astron", and the name astronomers give the brightest star of a
+   constellation. One stroke that loops like an orbit, crosses itself, and lets a star go from its tip. */
+function alpha(h) {
+  const id = 'p' + uid++, W = 116, H = 100, w = 15, gap = 5, top = 8.5, bottom = 91.5;
+  const over = 'M44 16C70 16 88 58 110 100';                                              // over the top of the bowl and down to the foot
+  const all = 'M106 0C94 44 72 84 44 84C24 84 10 69 10 50C10 31 24 16 44 16C70 16 88 58 110 100'; // from the upper tip, round the bowl, and on down
+  return `<svg viewBox="0 0 ${W} ${H}" height="${n(h)}" width="${n(h * W / H)}" fill="none" stroke="currentColor" stroke-width="${w}" aria-hidden="true"><defs>
+    <clipPath id="${id}box"><rect x="-10" y="${top}" width="${W + 20}" height="${bottom - top}"/></clipPath>
+    <clipPath id="${id}x"><rect x="68" y="30" width="50" height="50"/></clipPath>
+    <mask id="${id}m" maskUnits="userSpaceOnUse" x="-10" y="-10" width="${W + 20}" height="${H + 20}"><rect x="-10" y="-10" width="${W + 20}" height="${H + 20}" fill="#fff"/><g clip-path="url(#${id}x)"><path d="${over}" stroke="#000" stroke-width="${w + 2 * gap}"/></g></mask></defs>
+    <g clip-path="url(#${id}box)"><path d="${all}" mask="url(#${id}m)"/><path d="${over}"/></g></svg>`;
+}
+const word3 = f => `<span style="font-size:${n(f)}px;font-weight:600;font-stretch:100%;letter-spacing:-.02em">astron<span style="font-weight:300;margin-left:.22em">games</span></span>`;
+
+const marks = { 1: saturn, 2: block, 3: alpha }, words = { 1: word1, 2: word2, 3: word3 };
+// how each one is laid out as a full logo of height h
+const logo = (k, h) => k === '1' ? `<span class="logo">${word1(h * .62)}</span>`
+  : `<span class="logo">${marks[k](k === '2' ? h * .86 : h * .9)}<span style="margin-left:${n(h * (k === '2' ? .2 : .28))}px">${words[k](h * (k === '2' ? .36 : .5))}</span></span>`;
+const about = {
+  1: ['1. Saturn', 'The name is the logo. Its O is the ringed planet from your site, which also works alone as the icon.'],
+  2: ['2. Block', 'Saturn with square corners: a planet built the way everything on Roblox is built, out of a block.'],
+  3: ['3. Alpha', 'Alpha is the first letter of “astron” in Greek, and the name given to the brightest star in a constellation. One stroke that loops round like an orbit.'] };
+
+document.fonts.load('800 100px "Mona Sans"').then(() => {
+  const zoom = new URLSearchParams(location.search).get('zoom');
+  const ctx = document.createElement('canvas').getContext('2d'); ctx.font = '800 1000px "Mona Sans"';
+  const m = ctx.measureText('H'); if (m.actualBoundingBoxAscent > 500) CAP = m.actualBoundingBoxAscent / 1000;
+  window.__note = 'cap ' + CAP;
+  document.getElementById('sheet').innerHTML = Object.keys(marks).map(k => `<section class="opt">
+    <div class="tag">${about[k][0]}</div><div class="what">${about[k][1]}</div>
+    <div class="big">${marks[k](k === '3' ? 190 : 150)}</div>
+    <div class="lock">${logo(k, 96)}</div>
+    <div class="light">${logo(k, 66)}</div>
+    <div class="small"><span class="tile" style="width:96px;height:96px">${marks[k](k === '3' ? 56 : 44)}</span><span class="tile" style="width:48px;height:48px">${marks[k](k === '3' ? 28 : 22)}</span><span class="tile" style="width:32px;height:32px">${marks[k](k === '3' ? 19 : 15)}</span><span>As an icon: 96, 48 and 32 px</span></div>
+  </section>`).join('');
+  if (zoom) { document.body.innerHTML = `<div style="padding:60px;display:grid;gap:70px">${logo(zoom, 260)}<div>${logo(zoom, 40)}</div><div style="background:#f2f5f7;color:#05070a;padding:30px">${logo(zoom, 120)}</div></div>`; return; }
+  document.getElementById('sheet').insertAdjacentHTML('afterend', `<div class="bars"><p>In the site's menu bar, at its real size</p>` + Object.keys(marks).map(k => `<div class="row"><span>${k}</span><div class="bar">${logo(k, 40)}<nav><span>Stats</span><span>Games</span><span>What we do</span></nav><b>Contact us</b></div></div>`).join('') + `</div>`);
+});
+</script>
+</body>
+</html>

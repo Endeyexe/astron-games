@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Astron Games logo</title>
+<!-- The drawing every logo file is made from. Open it to look at the logo; run `node make-logo.mjs`
+     from the folder above to write the pictures the site and your profiles use.
+     ?show=logo|mark|icon picks what is drawn, ?ink=white|black its colour, ?h= or ?size= how big. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;display=swap">
+<style>
+  html, body { margin: 0; background: transparent; }
+  body { font-family: "Mona Sans", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  body.look { min-height: 100vh; display: grid; place-items: center; background: #020304; }
+  #art { display: inline-flex; align-items: center; line-height: 1; white-space: nowrap; }
+  #art.icon { display: grid; place-items: center; background: #020304; }
+  svg { display: block; }
+  .word { display: flex; flex-direction: column; align-items: center; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div id="art"></div>
+<script>
+const ask = new URLSearchParams(location.search);
+const show = ask.get('show') || 'logo', ink = ask.get('ink') === 'black' ? '#05070a' : '#f7fafc';
+const T = 18.5, n = v => +v.toFixed(2);
+
+// a four-point star with hollowed sides: rv up and down, rh left and right, k how far the sides are pinched in
+const star = (x, y, rv, rh, k = .13) => `M${n(x)} ${n(y - rv)}Q${n(x + rh * k)} ${n(y - rv * k)} ${n(x + rh)} ${n(y)}Q${n(x + rh * k)} ${n(y + rv * k)} ${n(x)} ${n(y + rv)}Q${n(x - rh * k)} ${n(y + rv * k)} ${n(x - rh)} ${n(y)}Q${n(x - rh * k)} ${n(y - rv * k)} ${n(x)} ${n(y - rv)}Z`;
+// a ring seen at an angle, as the band between two ellipses about the same middle (thick at its ends, thin along its sides)
+const band = (rx, ry, ix, iy) => `M${-rx} 0a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0ZM${-ix} 0a${ix} ${iy} 0 1 0 ${2 * ix} 0a${ix} ${iy} 0 1 0 ${-2 * ix} 0Z`;
+
+/* The mark: a swept A with a long tail, the ring behind its head and in front of its leg, the star between its legs.
+   The ring is drawn in two halves so the A can pass between them, and a thin gap is cut wherever one part crosses another. */
+function mark(h, fill) {
+  const W = 200, H = 126, gap = 5.5;
+  const delta = 'M113 2C125 20 138 38 150 58C139 47 131 37 122 37C104 38 80 74 37 124C58 88 92 38 113 2Z';
+  const ring = band(98, 27, 85, 23), st = star(127, 72, 24, 16);
+  const frame = `translate(100 64) rotate(${-T})`, whole = `<rect x="-10" y="-10" width="${W + 20}" height="${H + 20}" fill="#fff"/>`;
+  const cut = d => `<path d="${d}" fill="#000" stroke="#000" stroke-width="${gap}" stroke-linejoin="round"/>`;
+  const veil = (id, inner) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="${W + 20}" height="${H + 20}">${whole}${inner}</mask>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${n(h * W / H)}" height="${n(h)}" fill="${fill}"><defs>
+  <clipPath id="far"><rect x="-120" y="-60" width="240" height="60.3"/></clipPath><clipPath id="near"><rect x="-120" y="-.3" width="240" height="60.3"/></clipPath>
+  ${veil('behind', cut(delta) + cut(st))}
+  ${veil('letter', `<g transform="${frame}"><path d="${ring}" fill-rule="evenodd" clip-path="url(#near)" fill="#000" stroke="#000" stroke-width="${gap}"/></g>` + cut(st))}
+  ${veil('front', cut(st))}</defs>
+  <g mask="url(#behind)"><g transform="${frame}"><path d="${ring}" fill-rule="evenodd" clip-path="url(#far)"/></g></g>
+  <path d="${delta}" mask="url(#letter)"/>
+  <g mask="url(#front)"><g transform="${frame}"><path d="${ring}" fill-rule="evenodd" clip-path="url(#near)"/></g></g>
+  <path d="${st}"/></svg>`;
+}
+
+// The name beside the mark, in the site's own typeface, with GAMES centred under ASTRON. Each line gives back the
+// space its letter-spacing leaves after the last letter, so the centring goes by the letters themselves.
+const word = h => `<span class="word" style="margin-left:${n(h * .34)}px;gap:${n(h * .14)}px;color:${ink}"><span style="font-size:${n(h * .5)}px;font-weight:700;font-stretch:125%;letter-spacing:.2em;margin-right:-.2em">Astron</span><span style="font-size:${n(h * .215)}px;font-weight:500;font-stretch:125%;letter-spacing:.78em;margin-right:-.78em;opacity:.72">Games</span></span>`;
+
+const art = document.getElementById('art');
+if (!ask.has('show')) document.body.className = 'look';
+if (show === 'icon') {
+  const size = +ask.get('size') || 512;
+  art.className = 'icon'; art.style.width = art.style.height = size + 'px';
+  art.innerHTML = mark(size * .56, ink);
+} else {
+  const h = +ask.get('h') || 120;
+  art.innerHTML = mark(h, ink) + (show === 'mark' ? '' : word(h));
+}
+// make-logo.mjs waits for this: the size of the drawing once the typeface is in, and the mark as a file of its own
+document.fonts.load('700 60px "Mona Sans"').then(() => document.fonts.ready).then(() => {
+  const r = art.getBoundingClientRect();
+  window.__box = { x: r.left, y: r.top, w: Math.ceil(r.width), h: Math.ceil(r.height), fonts: [...document.fonts].filter(f => f.status === 'loaded').length };
+  window.__svg = mark(504, ink);
+});
+</script>
+</body>
+</html>

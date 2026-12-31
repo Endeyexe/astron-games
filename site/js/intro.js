@@ -91,7 +91,7 @@ void main(){
       const dpr = Math.min(devicePixelRatio || 1, 2);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
-      S = Math.min(W * .74, 620);
+      S = Math.min(W * .8, 720);
       const tall = S * (shape ? logo.naturalHeight / logo.naturalWidth : mask.h / mask.w);
       if (rel > 1e8) { logo.style.left = (W - S) / 2 + 'px'; logo.style.top = H * .45 - tall / 2 + 'px'; logo.style.width = S + 'px'; }
       note.style.top = H * .45 + tall / 2 + 26 + 'px';

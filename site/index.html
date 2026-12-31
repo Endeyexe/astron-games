@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Astron Games</title>
-<meta name="claude:search" content="Portfolio website for Astron Games, a Roblox studio. A minimal black page that loads as thousands of stars gathering into the logo, with a ringed planet lit by a star that follows the cursor, three big headline numbers in one glass panel, a banner for the most played game, the other four games as cards in a row that slides slowly past without stopping, a sky of drifting stars and shooting stars behind the lower sections, total visits drawn as thousands of stars, and three cards on brand integrations, original games and acquisitions. Every section animates in as it is scrolled to. Also known as a game studio landing page or Roblox game portfolio.">
+<meta name="claude:search" content="Portfolio website for Astron Games, a Roblox studio. A minimal black page that loads as thousands of stars gathering into the logo, with a ringed planet lit by a star that follows the cursor, four big headline stats set straight on the sky, a banner for the most played game, the other four games in a row that slides slowly past without stopping, a sky of drifting stars and shooting stars behind the lower sections, total visits drawn as thousands of stars, and three pictures for brand integrations, original games and acquisitions. No boxes, badges or rounded cards. Every section animates in as it is scrolled to. Also known as a game studio landing page or Roblox game portfolio.">
 <meta name="description" content="Astron Games builds, iterates and scales Roblox games. Our five biggest have been visited more than 9 million times.">
 <meta name="theme-color" content="#020304">
 <script>
@@ -24,16 +24,16 @@
 <a class="skip" href="#numbers">Skip to content</a>
 <canvas id="space" aria-hidden="true"></canvas>
 <div class="intro" id="intro" aria-hidden="true">
-  <img src="assets/logo.webp" width="1930" height="530" alt="">
+  <img src="assets/logo.png" width="1728" height="360" alt="">
   <canvas></canvas>
   <p><span><b>0</b> stars</span><small>One for every 1,000 visits</small><i></i></p>
 </div>
 
 <header class="nav" id="nav">
   <div class="bar">
-    <a class="nav-logo" href="#top" aria-label="Astron Games, back to top"><img src="assets/logo.webp" width="1930" height="530" alt="Astron Games"></a>
+    <a class="nav-logo" href="#top" aria-label="Astron Games, back to top"><img src="assets/logo.png" width="1728" height="360" alt="Astron Games"></a>
     <nav aria-label="Main">
-      <a href="#numbers">Numbers</a>
+      <a href="#numbers">Stats</a>
       <a href="#games">Games</a>
       <a href="#work">What we do</a>
     </nav>
@@ -51,37 +51,33 @@
         <a class="btn" href="#contact">Contact us</a>
       </div>
     </div>
-    <div class="cue" aria-hidden="true">Scroll<i></i></div>
   </section>
 
   <section class="numbers" id="numbers" aria-labelledby="numbers-title">
     <div class="wrap">
       <header class="head" data-rise>
-        <p class="eyebrow">Since August 2026</p>
-        <h2 id="numbers-title">The <span class="mark">numbers</span> so far</h2>
-        <p class="sub">Added up across our five biggest games.</p>
+        <h2 id="numbers-title">Stats</h2>
+        <p class="sub">Our five biggest games added together, since August 2026.</p>
       </header>
       <dl class="stats" id="totals">
         <div><dt>Lifetime visits</dt><dd id="n-visits" data-plus>9.3M</dd></div>
-        <div><dt>Favourites</dt><dd id="n-favs" data-plus>56.5K</dd></div>
         <div><dt>Peak combined <abbr title="concurrent players: the most people in our games at the same moment">CCU</abbr></dt><dd id="n-ccu">12K</dd></div>
+        <div><dt>Favourites</dt><dd id="n-favs" data-plus>56.5K</dd></div>
+        <div><dt>Likes</dt><dd id="n-likes" data-plus>14.7K</dd></div>
       </dl>
+      <p class="note" data-rise>Visits, favourites and likes read from Roblox on <time id="updated" datetime="2026-12-28">28 December 2026</time>.</p>
     </div>
   </section>
 
   <section class="games" id="games" aria-labelledby="games-title">
     <div class="wrap">
-      <div class="head-row" data-rise>
-        <header class="head">
-          <p class="eyebrow">Play them now</p>
-          <h2 id="games-title">Our <span class="mark">games</span></h2>
-          <p class="sub">Independent Roblox studio creating games played around the world.</p>
-        </header>
-        <p class="status"><i></i>All five live on Roblox</p>
-      </div>
+      <header class="head" data-rise>
+        <h2 id="games-title">Our games</h2>
+        <p class="sub">Independent Roblox studio creating games played around the world.</p>
+      </header>
       <div class="grid" id="grid"></div>
       <div class="more-bar" data-rise>
-        <p class="eyebrow">More games</p>
+        <p class="more-title">More games</p>
         <div class="more-nav">
           <span class="track" id="track" aria-hidden="true"><i></i><i></i></span>
           <button type="button" class="arrow" id="prev" aria-controls="rail" aria-label="Slide back"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
@@ -96,9 +92,8 @@
     <div class="wrap">
       <div class="head-row" data-rise>
         <header class="head">
-          <p class="eyebrow" id="sky-count">Every visit counted</p>
-          <h2 id="sky-title">Every star is <span class="mark">1,000 visits</span></h2>
-          <p class="sub">Group them by game or see them all together.</p>
+          <h2 id="sky-title">Every star is 1,000&nbsp;visits</h2>
+          <p class="sub"><span id="sky-count">9,316</span> stars in all. Group them by game or see them all together.</p>
         </header>
         <div class="switch" role="group" aria-label="Arrange the stars">
           <button type="button" id="mode-all" aria-pressed="false">All together</button>
@@ -115,8 +110,7 @@
   <section class="work" id="work" aria-labelledby="work-title">
     <div class="wrap">
       <header class="head" data-rise>
-        <p class="eyebrow">For brands and studios</p>
-        <h2 id="work-title"><span class="mark">What we do</span></h2>
+        <h2 id="work-title">What we do</h2>
         <p class="sub">Work with brands, make our own games, and buy ones we can grow.</p>
       </header>
       <div class="cards">
@@ -139,14 +133,13 @@
   <section class="contact" id="contact" aria-labelledby="contact-title">
     <div class="wrap" data-rise>
       <header class="head">
-        <p class="eyebrow">Say hello</p>
-        <h2 id="contact-title"><span class="mark">Get in touch</span></h2>
+        <h2 id="contact-title">Get in touch</h2>
         <p class="sub">Tell us about your brand, your game or your idea.</p>
       </header>
       <ul class="ways" id="ways"></ul>
     </div>
     <footer class="wrap foot">
-      <p>Stats read from Roblox on <time id="updated" datetime="2026-12-28">28 December 2026</time>.</p>
+      <p>&copy; <span id="year">2026</span> Astron Games</p>
       <button type="button" id="motion" aria-pressed="false">Pause motion</button>
     </footer>
   </section>
